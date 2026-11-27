@@ -1,0 +1,1975 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brew In The Queue — Storefront & Business OS</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Supabase JS v2 (Optional Live Cloud Database & Photo Storage) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --brand-accent: #00bcd4;
+            --brand-accent-hover: #0097a7;
+            --brand-accent-soft: rgba(0, 188, 212, 0.12);
+        }
+        .bg-brand { background-color: var(--brand-accent); }
+        .bg-brand:hover { background-color: var(--brand-accent-hover); }
+        .bg-brand-soft { background-color: var(--brand-accent-soft); }
+        .text-brand { color: var(--brand-accent); }
+        .border-brand { border-color: var(--brand-accent); }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.45); border-radius: 9999px; }
+    </style>
+</head>
+<body class="bg-[#fdfbf7] text-zinc-900 dark:bg-[#141417] dark:text-zinc-100 transition-colors duration-300 antialiased">
+
+    <!-- ==================== TOAST NOTIFICATIONS ==================== -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[110] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== TOP SYSTEM MODE BAR ==================== -->
+    <div class="bg-zinc-950 text-white border-b border-zinc-800 px-3 sm:px-6 py-2 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2.5">
+                <span class="font-display font-bold tracking-wide text-zinc-200 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-brand"></span>
+                    <span>BizOS Platform</span>
+                </span>
+                <span id="sync-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-zinc-800 text-zinc-300 font-medium border border-zinc-700">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                    <span>Local Mode</span>
+                </span>
+            </div>
+
+            <!-- Switch Between Storefront & Admin Back-End -->
+            <div class="flex items-center gap-1.5 bg-zinc-900 p-1 rounded-xl border border-zinc-800">
+                <button id="btn-mode-storefront" onclick="switchViewMode('storefront')" class="px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer bg-brand text-white shadow-xs flex items-center gap-1.5">
+                    <i data-lucide="store" class="w-3.5 h-3.5"></i>
+                    <span>Customer Storefront</span>
+                </button>
+                <button id="btn-mode-admin" onclick="switchViewMode('admin')" class="px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer text-zinc-400 hover:text-white flex items-center gap-1.5">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                    <span>Admin Back-End</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- ======================= VIEW 1: CUSTOMER STOREFRONT ===================== -->
+    <!-- ========================================================================= -->
+    <div id="view-storefront" class="block">
+        
+        <!-- Storefront Navbar -->
+        <header class="sticky top-[44px] z-40 backdrop-blur-md bg-[#fdfbf7]/90 dark:bg-[#141417]/90 border-b border-zinc-200/80 dark:border-zinc-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+                <!-- Brand Logo & Name -->
+                <a href="#" class="flex items-center gap-3 min-w-0">
+                    <div id="sf-logo-wrapper" class="w-11 h-11 rounded-xl bg-brand flex items-center justify-center text-white shadow-md overflow-hidden shrink-0">
+                        <i data-lucide="coffee" class="w-6 h-6"></i>
+                    </div>
+                    <div class="truncate">
+                        <span id="sf-business-name" class="font-display font-extrabold text-lg sm:text-xl tracking-tight block truncate">Brew In The Queue</span>
+                        <span id="sf-category" class="text-xs text-zinc-500 dark:text-zinc-400 font-medium block truncate">Coffee Shop</span>
+                    </div>
+                </a>
+
+                <!-- Nav Links -->
+                <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-zinc-600 dark:text-zinc-300">
+                    <a href="#sf-menu-section" class="hover:text-brand transition-colors">Menu & Order</a>
+                    <a href="#sf-location-section" class="hover:text-brand transition-colors">Location & Hours</a>
+                </nav>
+
+                <!-- Cart & Quick Call -->
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <a id="sf-nav-phone" href="tel:09155682207" class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
+                        <i data-lucide="phone" class="w-3.5 h-3.5 text-brand"></i>
+                        <span id="sf-nav-phone-text">0915 568 2207</span>
+                    </a>
+                    <button onclick="toggleCartDrawer()" class="relative inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-brand shadow-md transition-transform active:scale-95 cursor-pointer">
+                        <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                        <span>Order Cart</span>
+                        <span id="cart-badge-count" class="px-1.5 py-0.5 text-[11px] rounded-full bg-zinc-950/30 font-extrabold">0</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="relative overflow-hidden pt-8 pb-14 sm:pt-14 sm:pb-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                    
+                    <!-- Business Overview -->
+                    <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
+                        <div class="inline-flex flex-wrap items-center justify-center lg:justify-start gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-zinc-800/90 border border-zinc-200 dark:border-zinc-700 shadow-xs text-xs font-medium">
+                            <span class="flex items-center gap-1 font-bold text-amber-500">
+                                <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 text-amber-400"></i>
+                                <span id="sf-rating">4.7</span>
+                            </span>
+                            <span class="text-zinc-400">•</span>
+                            <span id="sf-reviews" class="text-zinc-600 dark:text-zinc-300">61 Reviews</span>
+                            <span class="text-zinc-400">•</span>
+                            <span id="sf-price-range" class="font-semibold">₱1–500</span>
+                        </div>
+
+                        <h1 id="sf-hero-title" class="font-display font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.12]">
+                            Brew In The Queue
+                        </h1>
+
+                        <p id="sf-hero-tagline" class="text-base sm:text-lg text-zinc-600 dark:text-zinc-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                            Your neighborhood Coffee shop in Poblacion. Serving handcrafted Coffee, MilkTea, FruitTea, and ice-blended Frappes daily.
+                        </p>
+
+                        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 text-xs sm:text-sm text-zinc-600 dark:text-zinc-400">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                <span id="sf-hours" class="font-semibold text-zinc-800 dark:text-zinc-200">Opens 10:00 AM – 10:00 PM</span>
+                            </div>
+                            <span class="hidden sm:inline text-zinc-300 dark:text-zinc-700">|</span>
+                            <div class="flex items-center gap-1.5">
+                                <i data-lucide="map-pin" class="w-4 h-4 text-brand shrink-0"></i>
+                                <span id="sf-short-address">5075 P. Burgos St, Poblacion, Makati City</span>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-3">
+                            <a href="#sf-menu-section" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-bold text-sm text-white bg-brand shadow-lg transition-transform hover:-translate-y-0.5">
+                                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                                <span>Order Online Now</span>
+                            </a>
+                            <a id="sf-directions-link" href="https://maps.google.com/?q=5075+P.+Burgos+St,+Poblacion,+Makati+City,+1210+Metro+Manila" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl font-semibold text-sm bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-750 shadow-xs">
+                                <i data-lucide="navigation" class="w-4 h-4 text-brand"></i>
+                                <span>Get Directions</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Hero Banner Photo Card -->
+                    <div class="lg:col-span-5">
+                        <div class="relative rounded-3xl overflow-hidden bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-2xl aspect-[4/3]">
+                            <img id="sf-hero-image" src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=80"
+                                 onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22600%22><rect width=%22800%22 height=%22600%22 fill=%22%2318181b%22/><text x=%2250%25%22 y=%2250%25%22 fill=%22%2300bcd4%22 font-family=%22sans-serif%22 font-size=%2228%22 font-weight=%22bold%22 text-anchor=%22middle%22>Storefront Banner</text></svg>'"
+                                 alt="Storefront Banner" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"></div>
+                            <div class="absolute bottom-4 left-4 right-4 p-4 rounded-2xl bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border border-white/20 dark:border-zinc-700/60 shadow-lg">
+                                <span id="sf-specialties-badge" class="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-brand-soft text-brand mb-1">
+                                    Coffee • MilkTea • FruitTea • Frappe
+                                </span>
+                                <h3 id="sf-banner-title" class="font-display font-bold text-base text-zinc-900 dark:text-white">Freshly Prepared to Order</h3>
+                                <p id="sf-banner-subtitle" class="text-xs text-zinc-500 dark:text-zinc-400">Real-time stock availability • Instant store order</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Menu / Services Catalog Section -->
+        <section id="sf-menu-section" class="py-14 sm:py-20 bg-white dark:bg-zinc-900/60 border-y border-zinc-200/80 dark:border-zinc-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                
+                <!-- Header + Search + Category Tabs -->
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+                    <div>
+                        <span class="text-brand font-bold text-xs uppercase tracking-widest block mb-1.5">Live Store Catalog</span>
+                        <h2 id="sf-catalog-heading" class="font-display font-extrabold text-2xl sm:text-4xl tracking-tight">Menu & Offerings</h2>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                        <div class="relative">
+                            <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="sf-search-input" oninput="renderStorefrontCatalog()" placeholder="Search items..." class="w-full sm:w-60 pl-9 pr-4 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm focus:outline-none focus:border-brand">
+                        </div>
+                        <div id="sf-category-tabs" class="flex flex-wrap items-center gap-1.5"></div>
+                    </div>
+                </div>
+
+                <!-- Product / Service Cards Grid -->
+                <div id="sf-catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+        </section>
+
+        <!-- Location & Google Map Section -->
+        <section id="sf-location-section" class="py-14 sm:py-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid lg:grid-cols-12 gap-8 items-stretch">
+                    <div class="lg:col-span-5 p-6 sm:p-8 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex flex-col justify-between gap-6">
+                        <div class="space-y-5">
+                            <div>
+                                <span class="text-brand font-bold text-xs uppercase tracking-widest block mb-1.5">Visit Us</span>
+                                <h2 class="font-display font-extrabold text-2xl sm:text-3xl">Location & Hours</h2>
+                            </div>
+                            <div class="space-y-4 text-sm">
+                                <div class="flex items-start gap-3.5">
+                                    <div class="w-9 h-9 rounded-xl bg-brand-soft text-brand flex items-center justify-center shrink-0"><i data-lucide="map-pin" class="w-4 h-4"></i></div>
+                                    <div>
+                                        <div class="font-semibold">Address</div>
+                                        <p id="sf-detail-address" class="text-zinc-600 dark:text-zinc-400 mt-0.5">5075 P. Burgos St, Poblacion, Makati City, 1210 Metro Manila</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-3.5">
+                                    <div class="w-9 h-9 rounded-xl bg-brand-soft text-brand flex items-center justify-center shrink-0"><i data-lucide="clock" class="w-4 h-4"></i></div>
+                                    <div>
+                                        <div class="font-semibold">Store Hours</div>
+                                        <p id="sf-detail-hours" class="text-zinc-600 dark:text-zinc-400 mt-0.5">Opens 10:00 AM – 10:00 PM</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-3.5">
+                                    <div class="w-9 h-9 rounded-xl bg-brand-soft text-brand flex items-center justify-center shrink-0"><i data-lucide="phone" class="w-4 h-4"></i></div>
+                                    <div>
+                                        <div class="font-semibold">Contact Number</div>
+                                        <p id="sf-detail-phone" class="text-zinc-600 dark:text-zinc-400 mt-0.5">0915 568 2207</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <a id="sf-detail-map-btn" href="https://maps.google.com/?q=5075+P.+Burgos+St,+Poblacion,+Makati+City,+1210+Metro+Manila" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold text-white bg-brand">
+                            <i data-lucide="external-link" class="w-4 h-4"></i>
+                            <span>Open in Google Maps</span>
+                        </a>
+                    </div>
+
+                    <div class="lg:col-span-7 rounded-3xl overflow-hidden border border-zinc-200 dark:border-zinc-800 min-h-[320px] bg-zinc-200 dark:bg-zinc-800">
+                        <iframe id="sf-map-iframe" class="w-full h-full min-h-[320px] border-0" loading="lazy"
+                            src="https://maps.google.com/maps?q=5075%20P.%20Burgos%20St,%20Poblacion,%20Makati%20City,%201210%20Metro%20Manila&t=&z=16&ie=UTF8&iwloc=&output=embed">
+                        </iframe>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="py-8 border-t border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <span id="sf-footer-name" class="font-semibold text-zinc-700 dark:text-zinc-300">Brew In The Queue</span>
+                <span>Powered by BizOS Storefront & POS</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ==================== SLIDE-OVER CUSTOMER CART DRAWER ==================== -->
+    <div id="cart-backdrop" onclick="toggleCartDrawer()" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden"></div>
+    <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white dark:bg-zinc-900 border-l border-zinc-200 dark:border-zinc-800 z-50 transform translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
+        <div class="p-5 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center"><i data-lucide="shopping-bag" class="w-4 h-4"></i></div>
+                <div>
+                    <h3 class="font-display font-bold text-base">Your Order</h3>
+                    <p class="text-xs text-zinc-500">Sends directly to store POS & deducts stock</p>
+                </div>
+            </div>
+            <button onclick="toggleCartDrawer()" class="p-2 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+
+        <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+
+        <!-- Checkout Form -->
+        <form onsubmit="submitStorefrontOrder(event)" class="p-5 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 space-y-3">
+            <div class="flex items-center justify-between text-base font-display font-extrabold">
+                <span>Total Amount</span>
+                <span id="cart-total-amount" class="text-brand text-xl">₱0</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                    <label class="block text-[11px] font-semibold mb-1">Customer Name *</label>
+                    <input type="text" id="checkout-name" required placeholder="e.g. Camille R." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold mb-1">Order Type</label>
+                    <select id="checkout-type" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs">
+                        <option value="Pickup">Store Pickup</option>
+                        <option value="Dine-In">Dine-In</option>
+                        <option value="Delivery">Local Delivery</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                    <label class="block text-[11px] font-semibold mb-1">Payment Method</label>
+                    <select id="checkout-payment" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs">
+                        <option value="GCash">GCash</option>
+                        <option value="Cash">Cash</option>
+                        <option value="Maya">Maya</option>
+                        <option value="Card">Credit / Debit Card</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold mb-1">Order Notes</label>
+                    <input type="text" id="checkout-notes" placeholder="Less ice, extra shot..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs">
+                </div>
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-xl font-bold text-sm text-white bg-brand shadow-md cursor-pointer flex items-center justify-center gap-2">
+                <i data-lucide="send" class="w-4 h-4"></i>
+                <span>Place Order & Send to Store</span>
+            </button>
+        </form>
+    </aside>
+
+    <!-- ========================================================================= -->
+    <!-- ======================== VIEW 2: ADMIN BACK-END ========================= -->
+    <!-- ========================================================================= -->
+    <div id="view-admin" class="hidden min-h-[calc(100vh-44px)]">
+        
+        <!-- PIN Lock Gate -->
+        <div id="admin-lock-screen" class="max-w-md mx-auto my-16 p-8 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xl text-center space-y-5">
+            <div class="w-14 h-14 rounded-2xl bg-brand-soft text-brand flex items-center justify-center mx-auto">
+                <i data-lucide="lock" class="w-7 h-7"></i>
+            </div>
+            <div>
+                <h2 class="font-display font-extrabold text-2xl">Owner & Admin Portal</h2>
+                <p class="text-xs text-zinc-500 mt-1">Enter Owner PIN (Default: <span class="font-mono font-bold">1234</span>) to manage sales, inventory, and website photos.</p>
+            </div>
+            <div class="space-y-3">
+                <input type="password" id="admin-pin-input" maxlength="6" placeholder="Enter PIN (1234)" onkeydown="if(event.key==='Enter') verifyAdminPin()"
+                    class="w-full text-center tracking-[0.4em] font-mono text-lg font-bold px-4 py-3 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                <button onclick="verifyAdminPin()" class="w-full py-3 rounded-xl font-bold text-sm text-white bg-brand cursor-pointer">
+                    Unlock Admin Back-End
+                </button>
+                <button onclick="demoAdminLogin()" class="w-full py-2.5 rounded-xl font-semibold text-xs border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer">
+                    1-Click Demo Owner Login
+                </button>
+            </div>
+        </div>
+
+        <!-- Unlocked Admin Dashboard -->
+        <div id="admin-dashboard" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+            
+            <!-- Admin Header & Navigation Tabs -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-zinc-200 dark:border-zinc-800">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 id="admin-header-biz-name" class="font-display font-extrabold text-2xl">Brew In The Queue</h1>
+                        <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-brand-soft text-brand">Admin OS</span>
+                    </div>
+                    <p class="text-xs text-zinc-500 mt-0.5">Manage live orders, inventory auto-deduction, storefront photos, and GitHub/Supabase sync.</p>
+                </div>
+
+                <!-- 5 Admin Tabs -->
+                <div class="flex flex-wrap items-center gap-1.5 bg-zinc-200/70 dark:bg-zinc-900 p-1.5 rounded-2xl border border-zinc-200 dark:border-zinc-800">
+                    <button onclick="switchAdminTab('analytics')" id="tab-btn-analytics" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer bg-white dark:bg-zinc-800 shadow-xs">
+                        <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 text-brand"></i>
+                        <span>Sales & Analytics</span>
+                    </button>
+                    <button onclick="switchAdminTab('orders')" id="tab-btn-orders" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer text-zinc-600 dark:text-zinc-400">
+                        <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
+                        <span>Orders & POS</span>
+                        <span id="admin-pending-badge" class="px-1.5 py-0.2 rounded-full bg-amber-500 text-white text-[10px]">0</span>
+                    </button>
+                    <button onclick="switchAdminTab('inventory')" id="tab-btn-inventory" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer text-zinc-600 dark:text-zinc-400">
+                        <i data-lucide="boxes" class="w-3.5 h-3.5"></i>
+                        <span>Inventory</span>
+                    </button>
+                    <button onclick="switchAdminTab('customizer')" id="tab-btn-customizer" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer text-zinc-600 dark:text-zinc-400">
+                        <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+                        <span>Site, Photos & Catalog</span>
+                    </button>
+                    <button onclick="switchAdminTab('cloud')" id="tab-btn-cloud" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer text-zinc-600 dark:text-zinc-400">
+                        <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+                        <span>Cloud & GitHub Sync</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ==================== TAB 1: SALES & ANALYTICS ==================== -->
+            <div id="admin-tab-analytics" class="admin-tab-panel space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <h2 class="font-display font-bold text-lg">Financial & Sales Performance</h2>
+                    <button onclick="exportSalesCSV()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 cursor-pointer">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        <span>Export Sales CSV</span>
+                    </button>
+                </div>
+
+                <!-- KPI Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="p-5 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                        <div class="text-xs font-semibold text-zinc-500">Gross Revenue</div>
+                        <div id="kpi-revenue" class="font-display font-extrabold text-2xl sm:text-3xl mt-1 text-brand">₱0</div>
+                        <div class="text-[11px] text-emerald-500 font-medium mt-1">Completed & active sales</div>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                        <div class="text-xs font-semibold text-zinc-500">Est. Gross Profit (After COGS)</div>
+                        <div id="kpi-profit" class="font-display font-extrabold text-2xl sm:text-3xl mt-1 text-emerald-500">₱0</div>
+                        <div class="text-[11px] text-zinc-400 mt-1">Based on linked ingredient cost</div>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                        <div class="text-xs font-semibold text-zinc-500">Total Orders</div>
+                        <div id="kpi-orders" class="font-display font-extrabold text-2xl sm:text-3xl mt-1">0</div>
+                        <div class="text-[11px] text-zinc-400 mt-1">Storefront + Counter POS</div>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                        <div class="text-xs font-semibold text-zinc-500">Average Order Value</div>
+                        <div id="kpi-aov" class="font-display font-extrabold text-2xl sm:text-3xl mt-1">₱0</div>
+                        <div class="text-[11px] text-zinc-400 mt-1">Revenue per transaction</div>
+                    </div>
+                </div>
+
+                <!-- Charts & Breakdown -->
+                <div class="grid lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-7 p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-4">
+                        <h3 class="font-display font-bold text-base">Top-Selling Products / Services</h3>
+                        <div id="analytics-top-items" class="space-y-3"></div>
+                    </div>
+                    <div class="lg:col-span-5 p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-4">
+                        <h3 class="font-display font-bold text-base">Payment Method Breakdown</h3>
+                        <div id="analytics-payment-methods" class="space-y-3"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== TAB 2: ORDERS & COUNTER POS ==================== -->
+            <div id="admin-tab-orders" class="admin-tab-panel hidden">
+                <div class="grid lg:grid-cols-12 gap-6 items-start">
+                    
+                    <!-- Left: Live Order Queue -->
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h2 class="font-display font-bold text-lg">Live Order Queue</h2>
+                            <span class="text-xs text-zinc-500">Cancelling an order restores inventory automatically</span>
+                        </div>
+                        <div id="admin-orders-list" class="space-y-3"></div>
+                    </div>
+
+                    <!-- Right: Quick Walk-In Counter POS -->
+                    <div class="lg:col-span-5 p-5 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm space-y-4 sticky top-20">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-display font-bold text-base flex items-center gap-2">
+                                <i data-lucide="calculator" class="w-4 h-4 text-brand"></i>
+                                <span>Quick Walk-In Counter POS</span>
+                            </h3>
+                            <button onclick="clearPosCart()" class="text-xs text-rose-500 font-semibold hover:underline cursor-pointer">Clear</button>
+                        </div>
+
+                        <!-- Quick Item Tap Grid -->
+                        <div id="pos-quick-items" class="grid grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-1"></div>
+
+                        <!-- Current POS Ticket -->
+                        <div class="pt-3 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
+                            <div id="pos-ticket-lines" class="space-y-1.5 text-xs max-h-36 overflow-y-auto"></div>
+                            <div class="flex items-center justify-between pt-2 border-t border-zinc-200 dark:border-zinc-800 font-display font-extrabold text-base">
+                                <span>POS Total</span>
+                                <span id="pos-ticket-total" class="text-brand">₱0</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" id="pos-customer-name" placeholder="Walk-in Guest" class="px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-xs">
+                            <select id="pos-payment-method" class="px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-xs">
+                                <option value="Cash">Cash</option>
+                                <option value="GCash">GCash</option>
+                                <option value="Maya">Maya</option>
+                                <option value="Card">Card</option>
+                            </select>
+                        </div>
+
+                        <button onclick="completeWalkInPosOrder()" class="w-full py-3 rounded-xl font-bold text-xs text-white bg-brand cursor-pointer shadow-sm">
+                            Record Walk-In Sale & Deduct Stock
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ==================== TAB 3: INVENTORY & RECIPES ==================== -->
+            <div id="admin-tab-inventory" class="admin-tab-panel hidden space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="font-display font-bold text-lg">Ingredient & SKU Inventory</h2>
+                        <p class="text-xs text-zinc-500">Linked items deduct automatically whenever a customer or walk-in order is placed.</p>
+                    </div>
+                    <button onclick="toggleNewStockForm()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-brand cursor-pointer">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Add New Stock Item</span>
+                    </button>
+                </div>
+
+                <!-- Add New Stock Form (Collapsible) -->
+                <form id="new-stock-form" onsubmit="addNewInventoryItem(event)" class="hidden p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
+                    <div>
+                        <label class="block text-[11px] font-semibold mb-1">Ingredient / SKU Name *</label>
+                        <input type="text" id="inv-new-name" required placeholder="e.g. Oat Milk" class="w-full px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold mb-1">Unit (pcs, ml, g)</label>
+                        <input type="text" id="inv-new-unit" required placeholder="ml" class="w-full px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold mb-1">Starting Stock</label>
+                        <input type="number" id="inv-new-qty" required value="100" class="w-full px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold mb-1">Cost per Unit (₱)</label>
+                        <input type="number" step="0.01" id="inv-new-cost" required value="0.15" class="w-full px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs">
+                    </div>
+                    <button type="submit" class="py-2 px-4 rounded-xl text-xs font-bold text-white bg-emerald-600 cursor-pointer">Save Stock</button>
+                </form>
+
+                <!-- Inventory Table -->
+                <div class="overflow-x-auto rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 uppercase text-[11px]">
+                                <th class="py-3.5 px-4">Item / Ingredient</th>
+                                <th class="py-3.5 px-4">Current Stock</th>
+                                <th class="py-3.5 px-4">Reorder Alert</th>
+                                <th class="py-3.5 px-4">Unit Cost</th>
+                                <th class="py-3.5 px-4">Status</th>
+                                <th class="py-3.5 px-4 text-right">Quick Restock</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-inventory-tbody" class="divide-y divide-zinc-200 dark:divide-zinc-800"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ==================== TAB 4: SITE, PHOTOS & CATALOG CUSTOMIZER ==================== -->
+            <div id="admin-tab-customizer" class="admin-tab-panel hidden space-y-8">
+                
+                <!-- Top Preset & Theme Bar -->
+                <div class="p-5 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 grid md:grid-cols-12 gap-4 items-center">
+                    <div class="md:col-span-5">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-zinc-500 mb-1.5">Switch Industry Business Preset</label>
+                        <select id="admin-preset-select" onchange="loadBusinessPreset(this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-xs font-semibold">
+                            <option value="coffee">☕ Brew In The Queue (Coffee Shop)</option>
+                            <option value="barber">✂️ Urban Fade Barbershop (Grooming)</option>
+                            <option value="dental">🦷 Poblacion Dental Clinic (Healthcare)</option>
+                            <option value="repair">📱 TechFix Repair Hub (Electronics)</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-4">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-zinc-500 mb-1.5">Brand Accent Color</label>
+                        <div class="flex items-center gap-2">
+                            <input type="color" id="admin-accent-picker" oninput="updateBusinessField('accentColor', this.value)" class="w-10 h-10 rounded-xl cursor-pointer border-0 bg-transparent">
+                            <input type="text" id="admin-accent-hex" oninput="updateBusinessField('accentColor', this.value)" class="w-full px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-xs font-mono uppercase">
+                        </div>
+                    </div>
+                    <div class="md:col-span-3">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-zinc-500 mb-1.5">Storefront Theme</label>
+                        <button onclick="toggleDarkMode()" class="w-full py-2.5 px-4 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer">
+                            <i data-lucide="sun-moon" class="w-4 h-4 text-brand"></i>
+                            <span id="admin-theme-label">Toggle Dark / Light</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Brand Logo & Hero Banner Photo Uploaders -->
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- Logo Uploader -->
+                    <div class="p-5 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-display font-bold text-base">1. Business Logo Photo</h3>
+                            <button onclick="clearLogoPhoto()" class="text-xs text-zinc-400 hover:text-rose-500 cursor-pointer">Use Default Icon</button>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <div id="admin-logo-preview" class="w-16 h-16 rounded-2xl bg-brand text-white flex items-center justify-center overflow-hidden shrink-0 border border-zinc-300 dark:border-zinc-700">
+                                <i data-lucide="coffee" class="w-8 h-8"></i>
+                            </div>
+                            <label class="flex-1 flex flex-col items-center justify-center p-4 border-2 border-dashed border-zinc-300 dark:border-zinc-700 rounded-2xl hover:border-brand cursor-pointer transition-colors text-center">
+                                <i data-lucide="upload-cloud" class="w-5 h-5 text-brand mb-1"></i>
+                                <span class="text-xs font-semibold">Click to Upload Logo</span>
+                                <span class="text-[11px] text-zinc-400">PNG, JPG or WebP (Auto-compressed)</span>
+                                <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'logo')">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Hero Banner Photo Uploader -->
+                    <div class="p-5 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-4">
+                        <h3 class="font-display font-bold text-base">2. Storefront Hero Banner Photo</h3>
+                        <div class="flex items-center gap-4">
+                            <img id="admin-hero-preview" src="" alt="Hero Preview" class="w-24 h-16 rounded-xl object-cover border border-zinc-300 dark:border-zinc-700 shrink-0">
+                            <label class="flex-1 flex flex-col items-center justify-center p-4 border-2 border-dashed border-zinc-300 dark:border-zinc-700 rounded-2xl hover:border-brand cursor-pointer transition-colors text-center">
+                                <i data-lucide="image" class="w-5 h-5 text-brand mb-1"></i>
+                                <span class="text-xs font-semibold">Change Hero Cover Photo</span>
+                                <span class="text-[11px] text-zinc-400">Uploads to Supabase or Local Storage</span>
+                                <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'hero')">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Business Profile Details Form -->
+                <div class="p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-4">
+                    <h3 class="font-display font-bold text-base">3. Business Profile & Contact Details</h3>
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+                        <div>
+                            <label class="block font-semibold mb-1">Business Name</label>
+                            <input type="text" id="edit-biz-name" oninput="updateBusinessField('name', this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1">Category</label>
+                            <input type="text" id="edit-biz-category" oninput="updateBusinessField('category', this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1">Phone Number</label>
+                            <input type="text" id="edit-biz-phone" oninput="updateBusinessField('phone', this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1">Store Hours</label>
+                            <input type="text" id="edit-biz-hours" oninput="updateBusinessField('hours', this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1">Price Range</label>
+                            <input type="text" id="edit-biz-price" oninput="updateBusinessField('priceRange', this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1">Owner Admin PIN</label>
+                            <input type="text" id="edit-biz-pin" oninput="updateBusinessField('adminPin', this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 font-mono">
+                        </div>
+                        <div class="sm:col-span-2 lg:col-span-3">
+                            <label class="block font-semibold mb-1">Full Address (Updates Google Map Live)</label>
+                            <input type="text" id="edit-biz-address" onchange="updateBusinessField('address', this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                        <div class="sm:col-span-2 lg:col-span-3">
+                            <label class="block font-semibold mb-1">Hero Tagline</label>
+                            <input type="text" id="edit-biz-tagline" oninput="updateBusinessField('tagline', this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product / Service Catalog Manager with Photo Upload -->
+                <div class="space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-display font-bold text-lg">4. Products & Services (With Photo Upload)</h3>
+                            <p class="text-xs text-zinc-500">Add new products, swap photos from your device, or link an inventory item for automatic stock deduction.</p>
+                        </div>
+                        <button onclick="addNewCatalogProduct()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-brand cursor-pointer shadow-sm">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>Add New Product / Service</span>
+                        </button>
+                    </div>
+
+                    <div id="admin-catalog-editor-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+                </div>
+            </div>
+
+            <!-- ==================== TAB 5: CLOUD & GITHUB SYNC (SUPABASE) ==================== -->
+            <div id="admin-tab-cloud" class="admin-tab-panel hidden space-y-6">
+                <div class="grid lg:grid-cols-12 gap-6">
+                    
+                    <!-- Left: Supabase Connection Credentials -->
+                    <div class="lg:col-span-6 p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-4">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+                                <i data-lucide="database" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-display font-bold text-base">Supabase Real-Time Cloud Sync</h3>
+                                <p class="text-xs text-zinc-500">Sync orders, inventory, and uploaded photos across all phones & PCs on GitHub Pages.</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3 text-xs">
+                            <div>
+                                <label class="block font-semibold mb-1">Supabase Project URL</label>
+                                <input type="url" id="sb-url-input" placeholder="https://your-project-id.supabase.co" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 font-mono">
+                            </div>
+                            <div>
+                                <label class="block font-semibold mb-1">Supabase Anon Public Key</label>
+                                <input type="password" id="sb-key-input" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 font-mono">
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2.5 pt-2">
+                            <button onclick="connectSupabaseCloud()" class="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 cursor-pointer">
+                                Test & Connect Cloud Sync
+                            </button>
+                            <button onclick="pushStateToSupabase(true)" class="py-2.5 px-4 rounded-xl text-xs font-bold border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer">
+                                Push Local Data to Cloud
+                            </button>
+                        </div>
+
+                        <div id="sb-connection-message" class="text-xs text-zinc-500 pt-1">
+                            Currently saving automatically to browser local storage. Connect Supabase anytime to share live data across devices.
+                        </div>
+                    </div>
+
+                    <!-- Right: 10-Second SQL Setup Script -->
+                    <div class="lg:col-span-6 p-6 rounded-3xl bg-zinc-950 text-zinc-200 border border-zinc-800 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="font-display font-bold text-base text-white">1-Click Supabase SQL Setup</h3>
+                                <p class="text-xs text-zinc-400">Paste this into Supabase → SQL Editor and click Run.</p>
+                            </div>
+                            <button onclick="copySupabaseSQL()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-brand text-white cursor-pointer">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                <span>Copy SQL Script</span>
+                            </button>
+                        </div>
+
+                        <pre id="supabase-sql-block" class="p-3.5 rounded-2xl bg-zinc-900 border border-zinc-800 text-[11px] font-mono text-cyan-300 overflow-x-auto leading-relaxed">-- 1. Create table for real-time Storefront, Orders & Inventory
+create table if not exists public.app_state (
+  id text primary key,
+  payload jsonb not null,
+  updated_at timestamptz default now()
+);
+alter table public.app_state enable row level security;
+create policy "Public read write app_state" on public.app_state
+  for all using (true) with check (true);
+
+-- 2. Create public storage bucket for uploaded product & banner photos
+insert into storage.buckets (id, name, public)
+values ('product-photos', 'product-photos', true)
+on conflict (id) do nothing;
+
+create policy "Public photo upload and read" on storage.objects
+  for all using (bucket_id = 'product-photos')
+  with check (bucket_id = 'product-photos');</pre>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- ========================== APPLICATION JAVASCRIPT ======================= -->
+    <!-- ========================================================================= -->
+    <script>
+        const STORAGE_KEY = "bizos_state_v2";
+        const SB_CREDS_KEY = "bizos_supabase_creds_v1";
+        let supabaseClient = null;
+        let isCloudConnected = false;
+        let adminUnlocked = false;
+        let currentAdminTab = "analytics";
+        let storefrontCategory = "All";
+        let customerCart = [];
+        let posCart = [];
+
+        // ==================== INDUSTRY PRESETS ====================
+        const PRESETS = {
+            coffee: {
+                business: {
+                    name: "Brew In The Queue",
+                    category: "Coffee shop",
+                    specialties: "Coffee • MilkTea • FruitTea • Frappe",
+                    tagline: "Your neighborhood Coffee shop in Poblacion. Serving handcrafted Coffee, MilkTea, FruitTea, and ice-blended Frappes daily.",
+                    rating: "4.7",
+                    reviewCount: "61",
+                    priceRange: "₱1–500 per person",
+                    address: "5075 P. Burgos St, Poblacion, Makati City, 1210 Metro Manila",
+                    phone: "0915 568 2207",
+                    hours: "Opens 10:00 AM – 10:00 PM",
+                    accentColor: "#00bcd4",
+                    darkMode: false,
+                    icon: "coffee",
+                    logoUrl: "",
+                    heroImage: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=80",
+                    adminPin: "1234"
+                },
+                inventory: [
+                    { id: "inv-beans", name: "Espresso Roast Beans", unit: "g", qty: 2500, reorderLevel: 500, costPerUnit: 0.85 },
+                    { id: "inv-milk", name: "Fresh Whole Milk", unit: "ml", qty: 12000, reorderLevel: 2000, costPerUnit: 0.09 },
+                    { id: "inv-cond", name: "Sweetened Condensed Milk", unit: "ml", qty: 4000, reorderLevel: 800, costPerUnit: 0.14 },
+                    { id: "inv-cups", name: "16oz Iced Cups + Lid", unit: "pcs", qty: 180, reorderLevel: 40, costPerUnit: 6.50 },
+                    { id: "inv-boba", name: "Brown Sugar Boba Pearls", unit: "g", qty: 3000, reorderLevel: 600, costPerUnit: 0.18 },
+                    { id: "inv-matcha", name: "Uji Matcha Powder", unit: "g", qty: 800, reorderLevel: 150, costPerUnit: 1.40 }
+                ],
+                catalog: [
+                    {
+                        id: "prod-1",
+                        name: "Signature Iced Spanish Latte",
+                        category: "Coffee",
+                        price: 135,
+                        desc: "Double shot espresso blended with velvety condensed milk and fresh milk over ice.",
+                        image: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=600&q=80",
+                        recipe: [{ invId: "inv-beans", qty: 18 }, { invId: "inv-milk", qty: 180 }, { invId: "inv-cond", qty: 30 }, { invId: "inv-cups", qty: 1 }]
+                    },
+                    {
+                        id: "prod-2",
+                        name: "Dark Choco Mocha Overload",
+                        category: "Coffee",
+                        price: 150,
+                        desc: "Rich Belgian cocoa fused with bold espresso and creamy milk foam.",
+                        image: "https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=600&q=80",
+                        recipe: [{ invId: "inv-beans", qty: 18 }, { invId: "inv-milk", qty: 200 }, { invId: "inv-cups", qty: 1 }]
+                    },
+                    {
+                        id: "prod-3",
+                        name: "Okinawa Brown Sugar Milk Tea",
+                        category: "MilkTea",
+                        price: 120,
+                        desc: "Roasted brown sugar syrup swirled with Assam black tea and chewy pearls.",
+                        image: "https://images.unsplash.com/photo-1558857563-b371033873b8?auto=format&fit=crop&w=600&q=80",
+                        recipe: [{ invId: "inv-milk", qty: 180 }, { invId: "inv-boba", qty: 60 }, { invId: "inv-cups", qty: 1 }]
+                    },
+                    {
+                        id: "prod-4",
+                        name: "Passionfruit Jasmine Fruit Tea",
+                        category: "FruitTea",
+                        price: 115,
+                        desc: "Cold-brewed jasmine green tea infused with tropical passionfruit.",
+                        image: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=600&q=80",
+                        recipe: [{ invId: "inv-cups", qty: 1 }]
+                    },
+                    {
+                        id: "prod-5",
+                        name: "Caramel Macchiato Ice Frappe",
+                        category: "Frappe",
+                        price: 165,
+                        desc: "Ice-blended vanilla coffee frappe drizzled with house caramel.",
+                        image: "https://images.unsplash.com/photo-1577968897966-3d4325b36b61?auto=format&fit=crop&w=600&q=80",
+                        recipe: [{ invId: "inv-beans", qty: 18 }, { invId: "inv-milk", qty: 150 }, { invId: "inv-cups", qty: 1 }]
+                    },
+                    {
+                        id: "prod-6",
+                        name: "Matcha Cream Cheese Milk Tea",
+                        category: "MilkTea",
+                        price: 145,
+                        desc: "Ceremonial Uji matcha topped with a savory salted cream cheese cap.",
+                        image: "https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=600&q=80",
+                        recipe: [{ invId: "inv-matcha", qty: 12 }, { invId: "inv-milk", qty: 180 }, { invId: "inv-cups", qty: 1 }]
+                    }
+                ],
+                orders: [
+                    {
+                        id: "ORD-1042",
+                        customer: "Camille R.",
+                        type: "Pickup",
+                        payment: "GCash",
+                        notes: "Less ice please",
+                        status: "Pending",
+                        createdAt: new Date(Date.now() - 1000 * 60 * 12).toISOString(),
+                        total: 270,
+                        cogs: 76.4,
+                        items: [{ prodId: "prod-1", name: "Signature Iced Spanish Latte", price: 135, qty: 2 }]
+                    },
+                    {
+                        id: "ORD-1041",
+                        customer: "Marco D.",
+                        type: "Dine-In",
+                        payment: "Cash",
+                        notes: "",
+                        status: "Completed",
+                        createdAt: new Date(Date.now() - 1000 * 60 * 55).toISOString(),
+                        total: 265,
+                        cogs: 69.3,
+                        items: [
+                            { prodId: "prod-3", name: "Okinawa Brown Sugar Milk Tea", price: 120, qty: 1 },
+                            { prodId: "prod-6", name: "Matcha Cream Cheese Milk Tea", price: 145, qty: 1 }
+                        ]
+                    }
+                ]
+            },
+            barber: {
+                business: {
+                    name: "Urban Fade Barbershop",
+                    category: "Barbershop & Grooming",
+                    specialties: "Skin Fades • Beard Sculpting • Hot Towel Shave",
+                    tagline: "Precision cuts, classic hot-towel shaves, and modern grooming in the heart of Makati.",
+                    rating: "4.9",
+                    reviewCount: "142",
+                    priceRange: "₱300–₱900",
+                    address: "4912 Kalayaan Ave, Poblacion, Makati City, 1210 Metro Manila",
+                    phone: "0917 884 3190",
+                    hours: "Opens 9:00 AM – 9:00 PM",
+                    accentColor: "#d97706",
+                    darkMode: true,
+                    icon: "scissors",
+                    logoUrl: "",
+                    heroImage: "https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=900&q=80",
+                    adminPin: "1234"
+                },
+                inventory: [
+                    { id: "inv-cape", name: "Disposable Neck Strips", unit: "pcs", qty: 300, reorderLevel: 50, costPerUnit: 1.50 },
+                    { id: "inv-blade", name: "Single-Use Straight Razor Blades", unit: "pcs", qty: 200, reorderLevel: 40, costPerUnit: 4.00 },
+                    { id: "inv-pomade", name: "Matte Clay Styling Pomade", unit: "g", qty: 1000, reorderLevel: 200, costPerUnit: 0.60 }
+                ],
+                catalog: [
+                    {
+                        id: "b-1",
+                        name: "Signature Skin Fade & Style",
+                        category: "Haircuts",
+                        price: 400,
+                        desc: "Zero-gap skin fade, shear cut, razor neck finish, and matte clay styling.",
+                        image: "https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=600&q=80",
+                        recipe: [{ invId: "inv-cape", qty: 1 }, { invId: "inv-blade", qty: 1 }, { invId: "inv-pomade", qty: 10 }]
+                    },
+                    {
+                        id: "b-2",
+                        name: "Hot Towel Beard Sculpt",
+                        category: "Beard",
+                        price: 300,
+                        desc: "Eucalyptus steam towel treatment and straight-razor line-up.",
+                        image: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=600&q=80",
+                        recipe: [{ invId: "inv-blade", qty: 1 }]
+                    },
+                    {
+                        id: "b-3",
+                        name: "The Full Gent Package",
+                        category: "Packages",
+                        price: 750,
+                        desc: "Haircut, beard sculpt, charcoal mask, and relaxing shoulder massage.",
+                        image: "https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=crop&w=600&q=80",
+                        recipe: [{ invId: "inv-cape", qty: 1 }, { invId: "inv-blade", qty: 1 }, { invId: "inv-pomade", qty: 15 }]
+                    }
+                ],
+                orders: []
+            },
+            dental: {
+                business: {
+                    name: "Poblacion Dental Clinic",
+                    category: "Dental & Aesthetic Care",
+                    specialties: "General Dentistry • Orthodontics • Teeth Whitening",
+                    tagline: "Gentle, modern, and pain-free dental care for families and professionals.",
+                    rating: "4.8",
+                    reviewCount: "98",
+                    priceRange: "₱800–₱5,000",
+                    address: "5120 Makati Ave, Poblacion, Makati City, 1210 Metro Manila",
+                    phone: "0918 442 9910",
+                    hours: "Mon–Sat • 9:00 AM – 6:00 PM",
+                    accentColor: "#0ea5e9",
+                    darkMode: false,
+                    icon: "heart-pulse",
+                    logoUrl: "",
+                    heroImage: "https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=900&q=80",
+                    adminPin: "1234"
+                },
+                inventory: [
+                    { id: "inv-kit", name: "Sterile Dental Exam Kit", unit: "pcs", qty: 120, reorderLevel: 25, costPerUnit: 45.00 },
+                    { id: "inv-gel", name: "LED Whitening Gel Syringe", unit: "pcs", qty: 40, reorderLevel: 10, costPerUnit: 350.00 }
+                ],
+                catalog: [
+                    {
+                        id: "d-1",
+                        name: "Oral Prophylaxis (Deep Cleaning)",
+                        category: "Preventive",
+                        price: 1200,
+                        desc: "Ultrasonic plaque removal with airflow stain polishing.",
+                        image: "https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=600&q=80",
+                        recipe: [{ invId: "inv-kit", qty: 1 }]
+                    },
+                    {
+                        id: "d-2",
+                        name: "Laser Teeth Whitening",
+                        category: "Cosmetic",
+                        price: 4500,
+                        desc: "In-office LED whitening session for up to 6 shades brighter.",
+                        image: "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=600&q=80",
+                        recipe: [{ invId: "inv-kit", qty: 1 }, { invId: "inv-gel", qty: 1 }]
+                    }
+                ],
+                orders: []
+            },
+            repair: {
+                business: {
+                    name: "TechFix Repair Hub",
+                    category: "Electronics & Phone Repair",
+                    specialties: "Screen Replacement • Battery Swap • Laptop Tune-up",
+                    tagline: "Fast, same-day repairs for smartphones, tablets, and laptops with 90-day warranty.",
+                    rating: "4.8",
+                    reviewCount: "215",
+                    priceRange: "₱500–₱4,500",
+                    address: "5033 P. Burgos St, Poblacion, Makati City, 1210 Metro Manila",
+                    phone: "0919 773 1029",
+                    hours: "Opens 10:30 AM – 8:30 PM",
+                    accentColor: "#10b981",
+                    darkMode: true,
+                    icon: "cpu",
+                    logoUrl: "",
+                    heroImage: "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=900&q=80",
+                    adminPin: "1234"
+                },
+                inventory: [
+                    { id: "inv-oled", name: "Universal OLED Display Panel", unit: "pcs", qty: 25, reorderLevel: 5, costPerUnit: 1100.00 },
+                    { id: "inv-batt", name: "High-Capacity Li-Ion Cell", unit: "pcs", qty: 40, reorderLevel: 8, costPerUnit: 420.00 }
+                ],
+                catalog: [
+                    {
+                        id: "r-1",
+                        name: "Smartphone OLED Screen Replacement",
+                        category: "Phones",
+                        price: 2400,
+                        desc: "Calibrated OEM display replacement completed in 45 minutes.",
+                        image: "https://images.unsplash.com/photo-1512499617640-c74ae3a79d37?auto=format&fit=crop&w=600&q=80",
+                        recipe: [{ invId: "inv-oled", qty: 1 }]
+                    },
+                    {
+                        id: "r-2",
+                        name: "High-Capacity Battery Swap",
+                        category: "Phones",
+                        price: 1100,
+                        desc: "Restore 100% battery health with zero-cycle certified cells.",
+                        image: "https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=600&q=80",
+                        recipe: [{ invId: "inv-batt", qty: 1 }]
+                    }
+                ],
+                orders: []
+            }
+        };
+
+        let appState = loadInitialState();
+
+        function loadInitialState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) return JSON.parse(saved);
+            } catch (e) {
+                console.warn("Local storage load fallback:", e);
+            }
+            return JSON.parse(JSON.stringify(PRESETS.coffee));
+        }
+
+        function persistState(pushToCloud = true) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                showToast("Storage warning: Image size may exceed browser quota. Connect Supabase for unlimited photos.");
+            }
+            if (pushToCloud && isCloudConnected) {
+                pushStateToSupabase(false);
+            }
+        }
+
+        // ==================== INITIALIZATION ====================
+        document.addEventListener("DOMContentLoaded", () => {
+            applyThemeAndBrand();
+            renderStorefront();
+            renderCartDrawer();
+            initSavedSupabase();
+            lucide.createIcons();
+        });
+
+        function applyThemeAndBrand() {
+            const biz = appState.business;
+            document.documentElement.classList.toggle("dark", !!biz.darkMode);
+            document.documentElement.style.setProperty("--brand-accent", biz.accentColor);
+            document.documentElement.style.setProperty("--brand-accent-hover", adjustBrightness(biz.accentColor, -18));
+            document.documentElement.style.setProperty("--brand-accent-soft", hexToRgba(biz.accentColor, 0.14));
+            document.title = `${biz.name} — ${biz.category}`;
+        }
+
+        // ==================== VIEW & TAB SWITCHING ====================
+        function switchViewMode(mode) {
+            const sfView = document.getElementById("view-storefront");
+            const adView = document.getElementById("view-admin");
+            const btnSf = document.getElementById("btn-mode-storefront");
+            const btnAd = document.getElementById("btn-mode-admin");
+
+            if (mode === "storefront") {
+                sfView.classList.remove("hidden");
+                adView.classList.add("hidden");
+                btnSf.className = "px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer bg-brand text-white shadow-xs flex items-center gap-1.5";
+                btnAd.className = "px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer text-zinc-400 hover:text-white flex items-center gap-1.5";
+                renderStorefront();
+            } else {
+                sfView.classList.add("hidden");
+                adView.classList.remove("hidden");
+                btnAd.className = "px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer bg-brand text-white shadow-xs flex items-center gap-1.5";
+                btnSf.className = "px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer text-zinc-400 hover:text-white flex items-center gap-1.5";
+                if (adminUnlocked) renderAdminDashboard();
+            }
+            lucide.createIcons();
+        }
+
+        function verifyAdminPin() {
+            const entered = document.getElementById("admin-pin-input").value.trim();
+            if (entered === (appState.business.adminPin || "1234")) {
+                adminUnlocked = true;
+                document.getElementById("admin-lock-screen").classList.add("hidden");
+                document.getElementById("admin-dashboard").classList.remove("hidden");
+                renderAdminDashboard();
+                showToast("Welcome back, Owner!");
+            } else {
+                showToast("Incorrect PIN. Default is 1234.");
+            }
+        }
+
+        function demoAdminLogin() {
+            adminUnlocked = true;
+            document.getElementById("admin-lock-screen").classList.add("hidden");
+            document.getElementById("admin-dashboard").classList.remove("hidden");
+            renderAdminDashboard();
+            showToast("Logged in via Demo Owner Access");
+        }
+
+        function switchAdminTab(tab) {
+            currentAdminTab = tab;
+            document.querySelectorAll(".admin-tab-panel").forEach(el => el.classList.add("hidden"));
+            document.getElementById(`admin-tab-${tab}`).classList.remove("hidden");
+
+            document.querySelectorAll(".admin-tab-btn").forEach(btn => {
+                btn.className = "admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white";
+            });
+            const activeBtn = document.getElementById(`tab-btn-${tab}`);
+            if (activeBtn) {
+                activeBtn.className = "admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-xs";
+            }
+            renderAdminDashboard();
+        }
+
+        // ==================== CUSTOMER STOREFRONT RENDERING ====================
+        function renderStorefront() {
+            applyThemeAndBrand();
+            const biz = appState.business;
+
+            // Logo
+            const logoWrap = document.getElementById("sf-logo-wrapper");
+            if (biz.logoUrl) {
+                logoWrap.innerHTML = `<img src="${biz.logoUrl}" alt="Logo" class="w-full h-full object-cover">`;
+            } else {
+                logoWrap.innerHTML = `<i data-lucide="${biz.icon || 'store'}" class="w-6 h-6"></i>`;
+            }
+
+            document.getElementById("sf-business-name").textContent = biz.name;
+            document.getElementById("sf-category").textContent = biz.category;
+            document.getElementById("sf-nav-phone-text").textContent = biz.phone;
+            document.getElementById("sf-nav-phone").href = `tel:${biz.phone.replace(/\s+/g, '')}`;
+
+            document.getElementById("sf-rating").textContent = biz.rating;
+            document.getElementById("sf-reviews").textContent = `${biz.reviewCount} Reviews`;
+            document.getElementById("sf-price-range").textContent = biz.priceRange;
+            document.getElementById("sf-hero-title").textContent = biz.name;
+            document.getElementById("sf-hero-tagline").textContent = biz.tagline;
+            document.getElementById("sf-hours").textContent = biz.hours;
+            document.getElementById("sf-short-address").textContent = biz.address;
+            document.getElementById("sf-specialties-badge").textContent = biz.specialties;
+            document.getElementById("sf-hero-image").src = biz.heroImage;
+
+            const mapsUrl = `https://maps.google.com/?q=${encodeURIComponent(biz.address)}`;
+            document.getElementById("sf-directions-link").href = mapsUrl;
+            document.getElementById("sf-detail-map-btn").href = mapsUrl;
+            document.getElementById("sf-detail-address").textContent = biz.address;
+            document.getElementById("sf-detail-hours").textContent = biz.hours;
+            document.getElementById("sf-detail-phone").textContent = biz.phone;
+            document.getElementById("sf-footer-name").textContent = biz.name;
+
+            const mapIframe = document.getElementById("sf-map-iframe");
+            const expectedSrc = `https://maps.google.com/maps?q=${encodeURIComponent(biz.address)}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
+            if (mapIframe.src !== expectedSrc) mapIframe.src = expectedSrc;
+
+            renderStorefrontCatalog();
+        }
+
+        function checkProductStockAvailability(product) {
+            if (!product.recipe || product.recipe.length === 0) return { available: true, maxServings: 999 };
+            let minServings = Infinity;
+            for (const line of product.recipe) {
+                const inv = appState.inventory.find(i => i.id === line.invId);
+                if (!inv) continue;
+                const possible = Math.floor(inv.qty / line.qty);
+                if (possible < minServings) minServings = possible;
+            }
+            if (minServings === Infinity) minServings = 999;
+            return { available: minServings > 0, maxServings: minServings };
+        }
+
+        function renderStorefrontCatalog() {
+            const categories = ["All", ...new Set(appState.catalog.map(p => p.category).filter(Boolean))];
+            if (!categories.includes(storefrontCategory)) storefrontCategory = "All";
+
+            document.getElementById("sf-category-tabs").innerHTML = categories.map(cat => `
+                <button onclick="setStorefrontCategory('${escapeHtml(cat)}')"
+                    class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                        cat === storefrontCategory
+                        ? 'bg-brand text-white shadow-xs'
+                        : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
+                    }">${escapeHtml(cat)}</button>
+            `).join("");
+
+            const search = (document.getElementById("sf-search-input")?.value || "").toLowerCase();
+            const filtered = appState.catalog.filter(p => {
+                const matchCat = storefrontCategory === "All" || p.category === storefrontCategory;
+                const matchSearch = p.name.toLowerCase().includes(search) || (p.desc || "").toLowerCase().includes(search);
+                return matchCat && matchSearch;
+            });
+
+            const grid = document.getElementById("sf-catalog-grid");
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 text-sm text-zinc-500">No items match your search.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(prod => {
+                const stock = checkProductStockAvailability(prod);
+                const fallbackSvg = `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='400'><rect width='600' height='400' fill='%2327272a'/><text x='50%' y='50%' fill='%23a1a1aa' font-family='sans-serif' font-size='20' text-anchor='middle'>${encodeURIComponent(prod.name)}</text></svg>`;
+                return `
+                <div class="group rounded-3xl overflow-hidden bg-[#fdfbf7] dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700/80 flex flex-col justify-between shadow-xs hover:shadow-lg transition-all">
+                    <div>
+                        <div class="relative aspect-[16/10] bg-zinc-200 dark:bg-zinc-900 overflow-hidden">
+                            <img src="${prod.image || fallbackSvg}" onerror="this.src='${fallbackSvg}'" alt="${escapeHtml(prod.name)}"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ${!stock.available ? 'grayscale opacity-60' : ''}">
+                            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-black/70 text-white backdrop-blur-xs">
+                                ${escapeHtml(prod.category)}
+                            </span>
+                            ${!stock.available
+                                ? `<span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-[11px] font-extrabold uppercase bg-rose-600 text-white">Sold Out</span>`
+                                : (stock.maxServings <= 10 ? `<span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-white">Only ${stock.maxServings} left</span>` : '')
+                            }
+                        </div>
+                        <div class="p-5">
+                            <div class="flex items-start justify-between gap-2">
+                                <h3 class="font-display font-bold text-lg leading-snug">${escapeHtml(prod.name)}</h3>
+                                <span class="font-display font-extrabold text-lg text-brand shrink-0">₱${Number(prod.price).toLocaleString()}</span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 mt-2 leading-relaxed">${escapeHtml(prod.desc)}</p>
+                        </div>
+                    </div>
+
+                    <div class="px-5 pb-5">
+                        <button onclick="addToCustomerCart('${prod.id}')" ${!stock.available ? 'disabled' : ''}
+                            class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                                stock.available
+                                ? 'bg-brand text-white shadow-xs active:scale-98'
+                                : 'bg-zinc-200 dark:bg-zinc-700 text-zinc-400 cursor-not-allowed'
+                            }">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>${stock.available ? 'Add to Order' : 'Out of Stock'}</span>
+                        </button>
+                    </div>
+                </div>`;
+            }).join("");
+            lucide.createIcons();
+        }
+
+        function setStorefrontCategory(cat) {
+            storefrontCategory = cat;
+            renderStorefrontCatalog();
+        }
+
+        // ==================== CUSTOMER CART & ORDER SUBMISSION ====================
+        function toggleCartDrawer() {
+            const drawer = document.getElementById("cart-drawer");
+            const backdrop = document.getElementById("cart-backdrop");
+            const isClosed = drawer.classList.contains("translate-x-full");
+            drawer.classList.toggle("translate-x-full", !isClosed);
+            backdrop.classList.toggle("hidden", !isClosed);
+            if (isClosed) renderCartDrawer();
+        }
+
+        function addToCustomerCart(prodId) {
+            const prod = appState.catalog.find(p => p.id === prodId);
+            if (!prod) return;
+            const stock = checkProductStockAvailability(prod);
+            const existing = customerCart.find(c => c.prodId === prodId);
+            const currentQty = existing ? existing.qty : 0;
+
+            if (currentQty + 1 > stock.maxServings) {
+                showToast(`Sorry, only ${stock.maxServings} available in stock.`);
+                return;
+            }
+            if (existing) existing.qty += 1;
+            else customerCart.push({ prodId: prod.id, name: prod.name, price: Number(prod.price), qty: 1 });
+
+            updateCartBadge();
+            showToast(`Added ${prod.name} to order`);
+        }
+
+        function updateCartBadge() {
+            const count = customerCart.reduce((sum, item) => sum + item.qty, 0);
+            document.getElementById("cart-badge-count").textContent = count;
+        }
+
+        function renderCartDrawer() {
+            updateCartBadge();
+            const container = document.getElementById("cart-items-container");
+            if (customerCart.length === 0) {
+                container.innerHTML = `<div class="text-center py-14 text-xs text-zinc-500">Your order cart is empty. Add items from the menu!</div>`;
+                document.getElementById("cart-total-amount").textContent = "₱0";
+                return;
+            }
+            let total = 0;
+            container.innerHTML = customerCart.map((item, idx) => {
+                total += item.price * item.qty;
+                return `
+                <div class="p-3 rounded-2xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-between gap-3">
+                    <div>
+                        <div class="text-xs font-bold">${escapeHtml(item.name)}</div>
+                        <div class="text-xs text-brand font-semibold">₱${(item.price * item.qty).toLocaleString()}</div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="changeCartQty(${idx}, -1)" class="w-7 h-7 rounded-lg bg-white dark:bg-zinc-700 font-bold text-xs cursor-pointer">-</button>
+                        <span class="text-xs font-bold w-4 text-center">${item.qty}</span>
+                        <button onclick="changeCartQty(${idx}, 1)" class="w-7 h-7 rounded-lg bg-white dark:bg-zinc-700 font-bold text-xs cursor-pointer">+</button>
+                    </div>
+                </div>`;
+            }).join("");
+            document.getElementById("cart-total-amount").textContent = `₱${total.toLocaleString()}`;
+        }
+
+        function changeCartQty(idx, delta) {
+            customerCart[idx].qty += delta;
+            if (customerCart[idx].qty <= 0) customerCart.splice(idx, 1);
+            renderCartDrawer();
+        }
+
+        function submitStorefrontOrder(e) {
+            e.preventDefault();
+            if (customerCart.length === 0) {
+                showToast("Please add at least 1 item to your order.");
+                return;
+            }
+            const customer = document.getElementById("checkout-name").value.trim() || "Online Guest";
+            const type = document.getElementById("checkout-type").value;
+            const payment = document.getElementById("checkout-payment").value;
+            const notes = document.getElementById("checkout-notes").value.trim();
+
+            createOrderRecord({ customer, type, payment, notes, items: [...customerCart], initialStatus: "Pending" });
+
+            customerCart = [];
+            document.getElementById("checkout-notes").value = "";
+            renderCartDrawer();
+            toggleCartDrawer();
+            renderStorefrontCatalog();
+        }
+
+        // ==================== ORDER CREATION & INVENTORY DEDUCTION ====================
+        function createOrderRecord({ customer, type, payment, notes, items, initialStatus }) {
+            let total = 0;
+            let totalCogs = 0;
+
+            for (const line of items) {
+                total += line.price * line.qty;
+                const prod = appState.catalog.find(p => p.id === line.prodId);
+                if (prod && prod.recipe) {
+                    for (const ing of prod.recipe) {
+                        const inv = appState.inventory.find(i => i.id === ing.invId);
+                        if (inv) {
+                            const deductQty = ing.qty * line.qty;
+                            inv.qty = Math.max(0, Number((inv.qty - deductQty).toFixed(2)));
+                            totalCogs += deductQty * (inv.costPerUnit || 0);
+                        }
+                    }
+                }
+            }
+
+            const newOrder = {
+                id: `ORD-${Math.floor(1000 + Math.random() * 9000)}`,
+                customer,
+                type,
+                payment,
+                notes,
+                status: initialStatus,
+                createdAt: new Date().toISOString(),
+                total,
+                cogs: Number(totalCogs.toFixed(2)),
+                items
+            };
+
+            appState.orders.unshift(newOrder);
+            persistState(true);
+            showToast(`Order ${newOrder.id} placed! Inventory updated.`);
+        }
+
+        function updateOrderStatus(orderId, newStatus) {
+            const order = appState.orders.find(o => o.id === orderId);
+            if (!order) return;
+
+            // Restore inventory if transitioning to Cancelled
+            if (newStatus === "Cancelled" && order.status !== "Cancelled") {
+                for (const line of order.items) {
+                    const prod = appState.catalog.find(p => p.id === line.prodId);
+                    if (prod && prod.recipe) {
+                        for (const ing of prod.recipe) {
+                            const inv = appState.inventory.find(i => i.id === ing.invId);
+                            if (inv) inv.qty = Number((inv.qty + ing.qty * line.qty).toFixed(2));
+                        }
+                    }
+                }
+                showToast(`Order ${orderId} cancelled & stock restored.`);
+            } else {
+                showToast(`Order ${orderId} marked as ${newStatus}`);
+            }
+
+            order.status = newStatus;
+            persistState(true);
+            renderAdminDashboard();
+        }
+
+        // ==================== ADMIN DASHBOARD RENDERERS ====================
+        function renderAdminDashboard() {
+            document.getElementById("admin-header-biz-name").textContent = appState.business.name;
+            const pendingCount = appState.orders.filter(o => o.status === "Pending" || o.status === "Preparing").length;
+            document.getElementById("admin-pending-badge").textContent = pendingCount;
+
+            if (currentAdminTab === "analytics") renderAnalyticsTab();
+            if (currentAdminTab === "orders") renderOrdersAndPosTab();
+            if (currentAdminTab === "inventory") renderInventoryTab();
+            if (currentAdminTab === "customizer") renderCustomizerTab();
+            lucide.createIcons();
+        }
+
+        function renderAnalyticsTab() {
+            const validOrders = appState.orders.filter(o => o.status !== "Cancelled");
+            const revenue = validOrders.reduce((s, o) => s + o.total, 0);
+            const cogs = validOrders.reduce((s, o) => s + (o.cogs || 0), 0);
+            const profit = Math.max(0, revenue - cogs);
+            const aov = validOrders.length ? Math.round(revenue / validOrders.length) : 0;
+
+            document.getElementById("kpi-revenue").textContent = `₱${revenue.toLocaleString()}`;
+            document.getElementById("kpi-profit").textContent = `₱${Math.round(profit).toLocaleString()}`;
+            document.getElementById("kpi-orders").textContent = validOrders.length;
+            document.getElementById("kpi-aov").textContent = `₱${aov.toLocaleString()}`;
+
+            // Top Selling Items
+            const itemCounts = {};
+            validOrders.forEach(o => o.items.forEach(i => {
+                itemCounts[i.name] = (itemCounts[i.name] || 0) + i.qty;
+            }));
+            const sortedItems = Object.entries(itemCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+            const maxQty = sortedItems[0]?.[1] || 1;
+
+            document.getElementById("analytics-top-items").innerHTML = sortedItems.length
+                ? sortedItems.map(([name, qty]) => `
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs font-semibold">
+                            <span>${escapeHtml(name)}</span>
+                            <span class="text-brand">${qty} sold</span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
+                            <div class="h-full bg-brand rounded-full" style="width: ${(qty / maxQty) * 100}%"></div>
+                        </div>
+                    </div>`).join("")
+                : `<p class="text-xs text-zinc-500">No completed sales recorded yet.</p>`;
+
+            // Payment Breakdown
+            const payTotals = {};
+            validOrders.forEach(o => {
+                payTotals[o.payment] = (payTotals[o.payment] || 0) + o.total;
+            });
+            document.getElementById("analytics-payment-methods").innerHTML = Object.keys(payTotals).length
+                ? Object.entries(payTotals).map(([method, amt]) => `
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800/70 text-xs">
+                        <span class="font-bold">${escapeHtml(method)}</span>
+                        <span class="font-mono font-bold text-brand">₱${amt.toLocaleString()}</span>
+                    </div>`).join("")
+                : `<p class="text-xs text-zinc-500">No payment data yet.</p>`;
+        }
+
+        function renderOrdersAndPosTab() {
+            // Left: Live Orders
+            const ordersList = document.getElementById("admin-orders-list");
+            ordersList.innerHTML = appState.orders.length
+                ? appState.orders.map(o => {
+                    const statusColors = {
+                        Pending: "bg-amber-500/15 text-amber-500",
+                        Preparing: "bg-sky-500/15 text-sky-500",
+                        Completed: "bg-emerald-500/15 text-emerald-500",
+                        Cancelled: "bg-rose-500/15 text-rose-500"
+                    };
+                    return `
+                    <div class="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="font-mono font-extrabold text-xs">${o.id}</span>
+                                <span class="font-bold text-sm">${escapeHtml(o.customer)}</span>
+                                <span class="px-2 py-0.5 rounded-md text-[11px] bg-zinc-100 dark:bg-zinc-800">${o.type} • ${o.payment}</span>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${statusColors[o.status] || ''}">${o.status}</span>
+                        </div>
+
+                        <div class="text-xs text-zinc-600 dark:text-zinc-300 space-y-1">
+                            ${o.items.map(i => `<div>• ${i.qty}x <strong>${escapeHtml(i.name)}</strong> (₱${(i.price * i.qty).toLocaleString()})</div>`).join("")}
+                            ${o.notes ? `<div class="text-amber-500 italic">Note: "${escapeHtml(o.notes)}"</div>` : ""}
+                        </div>
+
+                        <div class="pt-2 border-t border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-display font-extrabold text-sm text-brand">Total: ₱${o.total.toLocaleString()}</span>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${o.status === "Pending" ? `<button onclick="updateOrderStatus('${o.id}', 'Preparing')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white cursor-pointer">Start Preparing</button>` : ""}
+                                ${o.status === "Preparing" || o.status === "Pending" ? `<button onclick="updateOrderStatus('${o.id}', 'Completed')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white cursor-pointer">Mark Completed</button>` : ""}
+                                ${o.status !== "Cancelled" ? `<button onclick="updateOrderStatus('${o.id}', 'Cancelled')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-500 hover:bg-rose-500/10 cursor-pointer">Cancel</button>` : ""}
+                            </div>
+                        </div>
+                    </div>`;
+                }).join("")
+                : `<div class="p-8 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-center text-xs text-zinc-500">No orders yet. Place one from the Storefront or use the Counter POS!</div>`;
+
+            // Right: Counter POS Quick Tap Grid
+            document.getElementById("pos-quick-items").innerHTML = appState.catalog.map(p => `
+                <button onclick="addPosItem('${p.id}')" class="p-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:border-brand border border-transparent text-left transition-all cursor-pointer">
+                    <div class="text-xs font-bold truncate">${escapeHtml(p.name)}</div>
+                    <div class="text-[11px] font-mono text-brand font-bold mt-0.5">₱${Number(p.price).toLocaleString()}</div>
+                </button>
+            `).join("");
+
+            renderPosTicket();
+        }
+
+        function addPosItem(prodId) {
+            const prod = appState.catalog.find(p => p.id === prodId);
+            if (!prod) return;
+            const existing = posCart.find(i => i.prodId === prodId);
+            if (existing) existing.qty += 1;
+            else posCart.push({ prodId: prod.id, name: prod.name, price: Number(prod.price), qty: 1 });
+            renderPosTicket();
+        }
+
+        function clearPosCart() {
+            posCart = [];
+            renderPosTicket();
+        }
+
+        function renderPosTicket() {
+            const lines = document.getElementById("pos-ticket-lines");
+            let total = 0;
+            lines.innerHTML = posCart.length
+                ? posCart.map(i => {
+                    total += i.price * i.qty;
+                    return `<div class="flex justify-between"><span>${i.qty}x ${escapeHtml(i.name)}</span><span class="font-mono">₱${(i.price * i.qty).toLocaleString()}</span></div>`;
+                }).join("")
+                : `<div class="text-zinc-400 italic">Tap items above to ring up walk-in customer...</div>`;
+            document.getElementById("pos-ticket-total").textContent = `₱${total.toLocaleString()}`;
+        }
+
+        function completeWalkInPosOrder() {
+            if (posCart.length === 0) {
+                showToast("Tap at least one item on the POS grid first.");
+                return;
+            }
+            const customer = document.getElementById("pos-customer-name").value.trim() || "Walk-In Customer";
+            const payment = document.getElementById("pos-payment-method").value;
+            createOrderRecord({ customer, type: "Counter POS", payment, notes: "", items: [...posCart], initialStatus: "Completed" });
+            posCart = [];
+            document.getElementById("pos-customer-name").value = "";
+            renderOrdersAndPosTab();
+        }
+
+        function renderInventoryTab() {
+            const tbody = document.getElementById("admin-inventory-tbody");
+            tbody.innerHTML = appState.inventory.map(inv => {
+                const isLow = inv.qty <= inv.reorderLevel;
+                return `
+                <tr>
+                    <td class="py-3.5 px-4 font-bold">${escapeHtml(inv.name)}</td>
+                    <td class="py-3.5 px-4 font-mono font-bold ${isLow ? 'text-rose-500' : ''}">${inv.qty} ${escapeHtml(inv.unit)}</td>
+                    <td class="py-3.5 px-4 text-zinc-500">${inv.reorderLevel} ${escapeHtml(inv.unit)}</td>
+                    <td class="py-3.5 px-4 font-mono">₱${Number(inv.costPerUnit).toFixed(2)}</td>
+                    <td class="py-3.5 px-4">
+                        ${isLow
+                            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-500">Low Stock</span>`
+                            : `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-500">In Stock</span>`}
+                    </td>
+                    <td class="py-3.5 px-4 text-right space-x-1">
+                        <button onclick="restockInventory('${inv.id}', 10)" class="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-brand hover:text-white font-bold cursor-pointer">+10</button>
+                        <button onclick="restockInventory('${inv.id}', 100)" class="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-brand hover:text-white font-bold cursor-pointer">+100</button>
+                    </td>
+                </tr>`;
+            }).join("");
+        }
+
+        function restockInventory(invId, amount) {
+            const inv = appState.inventory.find(i => i.id === invId);
+            if (!inv) return;
+            inv.qty = Number((inv.qty + amount).toFixed(2));
+            persistState(true);
+            renderInventoryTab();
+            showToast(`Restocked +${amount} ${inv.unit} of ${inv.name}`);
+        }
+
+        function toggleNewStockForm() {
+            document.getElementById("new-stock-form").classList.toggle("hidden");
+        }
+
+        function addNewInventoryItem(e) {
+            e.preventDefault();
+            const name = document.getElementById("inv-new-name").value.trim();
+            const unit = document.getElementById("inv-new-unit").value.trim() || "pcs";
+            const qty = Number(document.getElementById("inv-new-qty").value) || 0;
+            const costPerUnit = Number(document.getElementById("inv-new-cost").value) || 0;
+
+            appState.inventory.push({
+                id: `inv-${Date.now()}`,
+                name,
+                unit,
+                qty,
+                reorderLevel: Math.max(5, Math.round(qty * 0.2)),
+                costPerUnit
+            });
+            persistState(true);
+            e.target.reset();
+            toggleNewStockForm();
+            renderInventoryTab();
+            showToast(`Added ${name} to inventory`);
+        }
+
+        // ==================== CUSTOMIZER & PHOTO UPLOADER TAB ====================
+        function renderCustomizerTab() {
+            const biz = appState.business;
+            document.getElementById("admin-accent-picker").value = biz.accentColor;
+            document.getElementById("admin-accent-hex").value = biz.accentColor;
+            document.getElementById("edit-biz-name").value = biz.name;
+            document.getElementById("edit-biz-category").value = biz.category;
+            document.getElementById("edit-biz-phone").value = biz.phone;
+            document.getElementById("edit-biz-hours").value = biz.hours;
+            document.getElementById("edit-biz-price").value = biz.priceRange;
+            document.getElementById("edit-biz-pin").value = biz.adminPin || "1234";
+            document.getElementById("edit-biz-address").value = biz.address;
+            document.getElementById("edit-biz-tagline").value = biz.tagline;
+
+            document.getElementById("admin-hero-preview").src = biz.heroImage;
+            const logoPrev = document.getElementById("admin-logo-preview");
+            logoPrev.innerHTML = biz.logoUrl
+                ? `<img src="${biz.logoUrl}" class="w-full h-full object-cover">`
+                : `<i data-lucide="${biz.icon || 'store'}" class="w-8 h-8"></i>`;
+
+            // Render Catalog Editor Cards
+            const grid = document.getElementById("admin-catalog-editor-grid");
+            grid.innerHTML = appState.catalog.map((prod, idx) => {
+                const currentLinkedInv = prod.recipe?.[0]?.invId || "";
+                const currentDeductQty = prod.recipe?.[0]?.qty || 1;
+                return `
+                <div class="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-3">
+                    <div class="flex items-start gap-3">
+                        <div class="relative w-20 h-20 rounded-xl bg-zinc-100 dark:bg-zinc-800 overflow-hidden shrink-0 border border-zinc-300 dark:border-zinc-700 group">
+                            <img src="${prod.image || ''}" onerror="this.style.display='none'" class="w-full h-full object-cover">
+                            <label class="absolute inset-0 bg-black/60 text-white text-[10px] font-bold flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer text-center p-1">
+                                <i data-lucide="camera" class="w-4 h-4 mb-0.5"></i>
+                                <span>Change Photo</span>
+                                <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'product', ${idx})">
+                            </label>
+                        </div>
+
+                        <div class="flex-1 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <input type="text" value="${escapeHtml(prod.name)}" oninput="updateCatalogItem(${idx}, 'name', this.value)"
+                                    class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-xs font-bold">
+                                <button onclick="deleteCatalogProduct(${idx})" title="Remove Item" class="p-1.5 text-rose-500 hover:bg-rose-500/10 rounded-lg cursor-pointer">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="text" value="${escapeHtml(prod.category)}" placeholder="Category" oninput="updateCatalogItem(${idx}, 'category', this.value)"
+                                    class="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-xs">
+                                <input type="number" value="${prod.price}" placeholder="Price ₱" oninput="updateCatalogItem(${idx}, 'price', Number(this.value))"
+                                    class="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-xs font-mono font-bold">
+                            </div>
+                        </div>
+                    </div>
+
+                    <input type="text" value="${escapeHtml(prod.desc || '')}" placeholder="Short product description..." oninput="updateCatalogItem(${idx}, 'desc', this.value)"
+                        class="w-full px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-xs">
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-200 dark:border-zinc-800 text-[11px]">
+                        <label class="inline-flex items-center gap-1.5 text-brand font-bold cursor-pointer">
+                            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                            <span>Upload Photo</span>
+                            <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'product', ${idx})">
+                        </label>
+
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-zinc-400">Deducts:</span>
+                            <select onchange="updateProductRecipeLink(${idx}, this.value, ${currentDeductQty})" class="px-2 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-[11px]">
+                                <option value="">None</option>
+                                ${appState.inventory.map(inv => `<option value="${inv.id}" ${inv.id === currentLinkedInv ? 'selected' : ''}>${escapeHtml(inv.name)}</option>`).join("")}
+                            </select>
+                            <input type="number" value="${currentDeductQty}" min="1" onchange="updateProductRecipeLink(${idx}, '${currentLinkedInv}', Number(this.value))"
+                                class="w-12 px-1.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-center font-mono">
+                        </div>
+                    </div>
+                </div>`;
+            }).join("");
+            lucide.createIcons();
+        }
+
+        function loadBusinessPreset(key) {
+            if (!PRESETS[key]) return;
+            appState = JSON.parse(JSON.stringify(PRESETS[key]));
+            customerCart = [];
+            posCart = [];
+            persistState(true);
+            applyThemeAndBrand();
+            renderAdminDashboard();
+            showToast(`Switched platform to "${appState.business.name}"`);
+        }
+
+        function updateBusinessField(field, value) {
+            appState.business[field] = value;
+            if (field === "accentColor") {
+                document.getElementById("admin-accent-picker").value = value;
+                document.getElementById("admin-accent-hex").value = value;
+                applyThemeAndBrand();
+            }
+            if (field === "name") {
+                document.getElementById("admin-header-biz-name").textContent = value;
+            }
+            persistState(true);
+        }
+
+        function toggleDarkMode() {
+            appState.business.darkMode = !appState.business.darkMode;
+            applyThemeAndBrand();
+            persistState(true);
+        }
+
+        function clearLogoPhoto() {
+            appState.business.logoUrl = "";
+            persistState(true);
+            renderCustomizerTab();
+            showToast("Reset logo to default brand icon");
+        }
+
+        function updateCatalogItem(idx, field, val) {
+            appState.catalog[idx][field] = val;
+            persistState(true);
+        }
+
+        function updateProductRecipeLink(idx, invId, qty) {
+            if (!invId) appState.catalog[idx].recipe = [];
+            else appState.catalog[idx].recipe = [{ invId, qty: qty || 1 }];
+            persistState(true);
+        }
+
+        function addNewCatalogProduct() {
+            appState.catalog.unshift({
+                id: `prod-${Date.now()}`,
+                name: "New Featured Item",
+                category: appState.catalog[0]?.category || "Featured",
+                price: 150,
+                desc: "Freshly crafted specialty item. Click 'Upload Photo' to add your own image.",
+                image: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=600&q=80",
+                recipe: []
+            });
+            persistState(true);
+            renderCustomizerTab();
+            showToast("New product added! Upload its photo anytime.");
+        }
+
+        function deleteCatalogProduct(idx) {
+            appState.catalog.splice(idx, 1);
+            persistState(true);
+            renderCustomizerTab();
+            showToast("Product removed");
+        }
+
+        // ==================== DRAG-AND-DROP / FILE IMAGE COMPRESSION & UPLOAD ====================
+        async function handleImageUpload(event, targetType, prodIndex = null) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+
+            showToast("Processing & optimizing photo...");
+            try {
+                // Compress image via HTML5 Canvas so it loads fast & fits cleanly in storage
+                const compressedDataUrl = await compressImageToDataUrl(file, targetType === "logo" ? 300 : 900, 0.8);
+                let finalUrl = compressedDataUrl;
+
+                // If Supabase Cloud Sync is active, upload directly to 'product-photos' public bucket
+                if (isCloudConnected && supabaseClient) {
+                    const blob = await (await fetch(compressedDataUrl)).blob();
+                    const filePath = `${targetType}-${Date.now()}.jpg`;
+                    const { error: uploadErr } = await supabaseClient.storage
+                        .from("product-photos")
+                        .upload(filePath, blob, { contentType: "image/jpeg", upsert: true });
+
+                    if (!uploadErr) {
+                        const { data: pubData } = supabaseClient.storage.from("product-photos").getPublicUrl(filePath);
+                        if (pubData?.publicUrl) finalUrl = pubData.publicUrl;
+                    }
+                }
+
+                if (targetType === "logo") appState.business.logoUrl = finalUrl;
+                else if (targetType === "hero") appState.business.heroImage = finalUrl;
+                else if (targetType === "product" && prodIndex !== null) appState.catalog[prodIndex].image = finalUrl;
+
+                persistState(true);
+                renderCustomizerTab();
+                showToast(isCloudConnected ? "Photo uploaded to Supabase Cloud!" : "Photo updated & saved!");
+            } catch (err) {
+                console.error(err);
+                showToast("Could not process image file.");
+            }
+        }
+
+        function compressImageToDataUrl(file, maxWidth, quality) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const scale = Math.min(1, maxWidth / img.width);
+                        const canvas = document.createElement("canvas");
+                        canvas.width = Math.round(img.width * scale);
+                        canvas.height = Math.round(img.height * scale);
+                        const ctx = canvas.getContext("2d");
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL("image/jpeg", quality));
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // ==================== SUPABASE CLOUD SYNC ====================
+        function initSavedSupabase() {
+            try {
+                const raw = localStorage.getItem(SB_CREDS_KEY);
+                if (!raw) return;
+                const { url, key } = JSON.parse(raw);
+                if (url && key) {
+                    document.getElementById("sb-url-input").value = url;
+                    document.getElementById("sb-key-input").value = key;
+                    connectSupabaseCloud(true);
+                }
+            } catch (e) {}
+        }
+
+        async function connectSupabaseCloud(silent = false) {
+            const url = document.getElementById("sb-url-input").value.trim();
+            const key = document.getElementById("sb-key-input").value.trim();
+            if (!url || !key) {
+                if (!silent) showToast("Please enter both Supabase Project URL and Anon Key.");
+                return;
+            }
+
+            try {
+                supabaseClient = window.supabase.createClient(url, key);
+                const { data, error } = await supabaseClient.from("app_state").select("payload").eq("id", "default-store").maybeSingle();
+
+                if (error) throw error;
+
+                localStorage.setItem(SB_CREDS_KEY, JSON.stringify({ url, key }));
+                isCloudConnected = true;
+                updateSyncBadge(true);
+
+                if (data && data.payload) {
+                    appState = data.payload;
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                    renderStorefront();
+                    if (adminUnlocked) renderAdminDashboard();
+                } else {
+                    await pushStateToSupabase(false);
+                }
+
+                // Subscribe to real-time updates from other devices
+                supabaseClient
+                    .channel("public:app_state")
+                    .on("postgres_changes", { event: "*", schema: "public", table: "app_state", filter: "id=eq.default-store" }, (payload) => {
+                        if (payload.new?.payload) {
+                            appState = payload.new.payload;
+                            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                            renderStorefront();
+                            if (adminUnlocked) renderAdminDashboard();
+                        }
+                    })
+                    .subscribe();
+
+                document.getElementById("sb-connection-message").textContent = "Connected! Orders, inventory, and uploaded photos now sync in real time across devices.";
+                if (!silent) showToast("Connected to Supabase Cloud Sync!");
+            } catch (err) {
+                isCloudConnected = false;
+                updateSyncBadge(false);
+                document.getElementById("sb-connection-message").textContent = `Connection check: ${err.message || "Make sure you ran the SQL script in Supabase."}`;
+                if (!silent) showToast("Supabase connection failed. Check URL/Key or run the SQL script.");
+            }
+        }
+
+        async function pushStateToSupabase(notify = true) {
+            if (!isCloudConnected || !supabaseClient) {
+                if (notify) showToast("Connect Supabase first before pushing.");
+                return;
+            }
+            const { error } = await supabaseClient
+                .from("app_state")
+                .upsert({ id: "default-store", payload: appState, updated_at: new Date().toISOString() });
+
+            if (!error && notify) showToast("All local storefront & inventory data synced to cloud!");
+        }
+
+        function updateSyncBadge(connected) {
+            const badge = document.getElementById("sync-status-badge");
+            badge.innerHTML = connected
+                ? `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span><span class="text-emerald-300">Supabase Cloud Live</span>`
+                : `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span><span>Local Mode</span>`;
+        }
+
+        function copySupabaseSQL() {
+            const sql = document.getElementById("supabase-sql-block").textContent;
+            copyText(sql, "Supabase SQL setup script copied!");
+        }
+
+        // ==================== CSV EXPORT & HELPERS ====================
+        function exportSalesCSV() {
+            const rows = [["Order ID", "Date", "Customer", "Type", "Payment", "Status", "Total (PHP)", "Est COGS (PHP)"]];
+            appState.orders.forEach(o => {
+                rows.push([o.id, o.createdAt, `"${o.customer}"`, o.type, o.payment, o.status, o.total, o.cogs || 0]);
+            });
+            const csv = rows.map(r => r.join(",")).join("\n");
+            const blob = new Blob([csv], { type: "text/csv" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `sales-report-${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("Downloaded Sales CSV report");
+        }
+
+        function copyText(text, msg) {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.left = "-9999px";
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand("copy");
+                showToast(msg);
+            } catch (e) {}
+            document.body.removeChild(ta);
+        }
+
+        function showToast(message) {
+            const container = document.getElementById("toast-container");
+            const el = document.createElement("div");
+            el.className = "px-4 py-2.5 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-bold shadow-2xl flex items-center gap-2 border border-zinc-700 dark:border-zinc-200 transition-opacity duration-300";
+            el.innerHTML = `<span class="w-2 h-2 rounded-full bg-brand"></span><span>${escapeHtml(message)}</span>`;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = "0";
+                setTimeout(() => el.remove(), 300);
+            }, 2800);
+        }
+
+        function hexToRgba(hex, alpha) {
+            const c = (hex || "#00bcd4").replace("#", "");
+            if (c.length !== 6) return `rgba(0, 188, 212, ${alpha})`;
+            return `rgba(${parseInt(c.slice(0, 2), 16)}, ${parseInt(c.slice(2, 4), 16)}, ${parseInt(c.slice(4, 6), 16)}, ${alpha})`;
+        }
+
+        function adjustBrightness(hex, amt) {
+            const c = (hex || "#00bcd4").replace("#", "");
+            if (c.length !== 6) return hex;
+            const clamp = v => Math.min(255, Math.max(0, v + amt)).toString(16).padStart(2, "0");
+            return `#${clamp(parseInt(c.slice(0, 2), 16))}${clamp(parseInt(c.slice(2, 4), 16))}${clamp(parseInt(c.slice(4, 6), 16))}`;
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return "";
+            return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
