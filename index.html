@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Brew In The Queue — Storefront & Business OS</title>
+    <title>Kingsmen Hair Studio — Barbershop & Grooming</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts -->
@@ -30,9 +30,9 @@
     </script>
     <style>
         :root {
-            --brand-accent: #00bcd4;
-            --brand-accent-hover: #0097a7;
-            --brand-accent-soft: rgba(0, 188, 212, 0.12);
+            --brand-accent: #d97706;
+            --brand-accent-hover: #b45309;
+            --brand-accent-soft: rgba(217, 119, 6, 0.14);
         }
         .bg-brand { background-color: var(--brand-accent); }
         .bg-brand:hover { background-color: var(--brand-accent-hover); }
@@ -45,10 +45,10 @@
         ::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.45); border-radius: 9999px; }
     </style>
 </head>
-<body class="bg-[#fdfbf7] text-zinc-900 dark:bg-[#141417] dark:text-zinc-100 transition-colors duration-300 antialiased">
+<body class="bg-[#fdfbf7] text-zinc-900 dark:bg-[#111114] dark:text-zinc-100 transition-colors duration-300 antialiased">
 
     <!-- ==================== TOAST NOTIFICATIONS ==================== -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-[110] flex flex-col gap-2 pointer-events-none"></div>
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[120] flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- ==================== TOP SYSTEM MODE BAR ==================== -->
     <div class="bg-zinc-950 text-white border-b border-zinc-800 px-3 sm:px-6 py-2 sticky top-0 z-50">
@@ -83,35 +83,47 @@
     <!-- ========================================================================= -->
     <div id="view-storefront" class="block">
         
+        <!-- Editable Announcement / Promo Top Strip -->
+        <div id="sf-announcement-bar" class="bg-brand text-white text-center text-xs font-semibold py-2 px-4 tracking-wide">
+            <span id="sf-announcement-text">✨ New Client Special: Use code KINGSMEN10 for 10% OFF your first visit!</span>
+        </div>
+
         <!-- Storefront Navbar -->
-        <header class="sticky top-[44px] z-40 backdrop-blur-md bg-[#fdfbf7]/90 dark:bg-[#141417]/90 border-b border-zinc-200/80 dark:border-zinc-800">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+        <header class="sticky top-[44px] z-40 backdrop-blur-md bg-[#fdfbf7]/90 dark:bg-[#111114]/90 border-b border-zinc-200/80 dark:border-zinc-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
                 <!-- Brand Logo & Name -->
                 <a href="#" class="flex items-center gap-3 min-w-0">
                     <div id="sf-logo-wrapper" class="w-11 h-11 rounded-xl bg-brand flex items-center justify-center text-white shadow-md overflow-hidden shrink-0">
-                        <i data-lucide="coffee" class="w-6 h-6"></i>
+                        <i data-lucide="scissors" class="w-6 h-6"></i>
                     </div>
                     <div class="truncate">
-                        <span id="sf-business-name" class="font-display font-extrabold text-lg sm:text-xl tracking-tight block truncate">Brew In The Queue</span>
-                        <span id="sf-category" class="text-xs text-zinc-500 dark:text-zinc-400 font-medium block truncate">Coffee Shop</span>
+                        <span id="sf-business-name" class="font-display font-extrabold text-lg sm:text-xl tracking-tight block truncate">Kingsmen Hair Studio</span>
+                        <span id="sf-category" class="text-xs text-zinc-500 dark:text-zinc-400 font-medium block truncate">Barbershop & Grooming</span>
                     </div>
                 </a>
 
-                <!-- Nav Links -->
-                <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-zinc-600 dark:text-zinc-300">
-                    <a href="#sf-menu-section" class="hover:text-brand transition-colors">Menu & Order</a>
-                    <a href="#sf-location-section" class="hover:text-brand transition-colors">Location & Hours</a>
+                <!-- Editable Nav Links -->
+                <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-zinc-600 dark:text-zinc-300">
+                    <a id="sf-nav-catalog-link" href="#sf-menu-section" class="hover:text-brand transition-colors">Services & Booking</a>
+                    <a id="sf-nav-reviews-link" href="#sf-reviews-section" class="hover:text-brand transition-colors">Reviews</a>
+                    <a id="sf-nav-location-link" href="#sf-location-section" class="hover:text-brand transition-colors">Location & Hours</a>
                 </nav>
 
-                <!-- Cart & Quick Call -->
-                <div class="flex items-center gap-2.5 shrink-0">
-                    <a id="sf-nav-phone" href="tel:09155682207" class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
+                <!-- Track Status, Phone & Cart/Booking Bag -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="openTrackerModal()" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer">
+                        <i data-lucide="search-check" class="w-3.5 h-3.5 text-brand"></i>
+                        <span id="sf-track-btn-label" class="hidden sm:inline">Track Booking</span>
+                    </button>
+
+                    <a id="sf-nav-phone" href="tel:09178843190" class="hidden xl:inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
                         <i data-lucide="phone" class="w-3.5 h-3.5 text-brand"></i>
-                        <span id="sf-nav-phone-text">0915 568 2207</span>
+                        <span id="sf-nav-phone-text">0917 884 3190</span>
                     </a>
+
                     <button onclick="toggleCartDrawer()" class="relative inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-brand shadow-md transition-transform active:scale-95 cursor-pointer">
-                        <i data-lucide="shopping-bag" class="w-4 h-4"></i>
-                        <span>Order Cart</span>
+                        <i data-lucide="calendar-check" id="sf-cart-icon" class="w-4 h-4"></i>
+                        <span id="sf-cart-btn-label">Booking Bag</span>
                         <span id="cart-badge-count" class="px-1.5 py-0.5 text-[11px] rounded-full bg-zinc-950/30 font-extrabold">0</span>
                     </button>
                 </div>
@@ -128,59 +140,59 @@
                         <div class="inline-flex flex-wrap items-center justify-center lg:justify-start gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-zinc-800/90 border border-zinc-200 dark:border-zinc-700 shadow-xs text-xs font-medium">
                             <span class="flex items-center gap-1 font-bold text-amber-500">
                                 <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 text-amber-400"></i>
-                                <span id="sf-rating">4.7</span>
+                                <span id="sf-rating">4.9</span>
                             </span>
                             <span class="text-zinc-400">•</span>
-                            <span id="sf-reviews" class="text-zinc-600 dark:text-zinc-300">61 Reviews</span>
+                            <span id="sf-reviews" class="text-zinc-600 dark:text-zinc-300">142 Reviews</span>
                             <span class="text-zinc-400">•</span>
-                            <span id="sf-price-range" class="font-semibold">₱1–500</span>
+                            <span id="sf-price-range" class="font-semibold">₱300–₱900</span>
                         </div>
 
                         <h1 id="sf-hero-title" class="font-display font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.12]">
-                            Brew In The Queue
+                            Kingsmen Hair Studio
                         </h1>
 
                         <p id="sf-hero-tagline" class="text-base sm:text-lg text-zinc-600 dark:text-zinc-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
-                            Your neighborhood Coffee shop in Poblacion. Serving handcrafted Coffee, MilkTea, FruitTea, and ice-blended Frappes daily.
+                            Precision cuts, classic hot-towel shaves, and modern grooming in the heart of Pateros & Makati.
                         </p>
 
                         <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 text-xs sm:text-sm text-zinc-600 dark:text-zinc-400">
                             <div class="flex items-center gap-2">
                                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                                <span id="sf-hours" class="font-semibold text-zinc-800 dark:text-zinc-200">Opens 10:00 AM – 10:00 PM</span>
+                                <span id="sf-hours" class="font-semibold text-zinc-800 dark:text-zinc-200">Opens 9:00 AM – 9:00 PM</span>
                             </div>
                             <span class="hidden sm:inline text-zinc-300 dark:text-zinc-700">|</span>
                             <div class="flex items-center gap-1.5">
                                 <i data-lucide="map-pin" class="w-4 h-4 text-brand shrink-0"></i>
-                                <span id="sf-short-address">5075 P. Burgos St, Poblacion, Makati City</span>
+                                <span id="sf-short-address">059 S. Tuazon St., Brgy. Poblacion, Pateros, Metro Manila.</span>
                             </div>
                         </div>
 
                         <div class="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-3">
                             <a href="#sf-menu-section" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-bold text-sm text-white bg-brand shadow-lg transition-transform hover:-translate-y-0.5">
                                 <i data-lucide="sparkles" class="w-4 h-4"></i>
-                                <span>Order Online Now</span>
+                                <span id="sf-hero-primary-cta">Book Appointment</span>
                             </a>
-                            <a id="sf-directions-link" href="https://maps.google.com/?q=5075+P.+Burgos+St,+Poblacion,+Makati+City,+1210+Metro+Manila" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl font-semibold text-sm bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-750 shadow-xs">
+                            <a id="sf-directions-link" href="https://maps.google.com/?q=059+S.+Tuazon+St.,+Brgy.+Poblacion,+Pateros,+Metro+Manila" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl font-semibold text-sm bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-750 shadow-xs">
                                 <i data-lucide="navigation" class="w-4 h-4 text-brand"></i>
-                                <span>Get Directions</span>
+                                <span id="sf-hero-secondary-cta">Get Directions</span>
                             </a>
                         </div>
                     </div>
 
-                    <!-- Hero Banner Photo Card -->
+                    <!-- Hero Banner Photo Card (Supports Full Photo OR Centered Brand Logo Fit) -->
                     <div class="lg:col-span-5">
-                        <div class="relative rounded-3xl overflow-hidden bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-2xl aspect-[4/3]">
-                            <img id="sf-hero-image" src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=80"
-                                 onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22600%22><rect width=%22800%22 height=%22600%22 fill=%22%2318181b%22/><text x=%2250%25%22 y=%2250%25%22 fill=%22%2300bcd4%22 font-family=%22sans-serif%22 font-size=%2228%22 font-weight=%22bold%22 text-anchor=%22middle%22>Storefront Banner</text></svg>'"
-                                 alt="Storefront Banner" class="w-full h-full object-cover">
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"></div>
-                            <div class="absolute bottom-4 left-4 right-4 p-4 rounded-2xl bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border border-white/20 dark:border-zinc-700/60 shadow-lg">
+                        <div class="relative rounded-3xl overflow-hidden bg-zinc-950 border border-zinc-200 dark:border-zinc-800 shadow-2xl aspect-[4/3] flex flex-col justify-between">
+                            <img id="sf-hero-image" src="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=900&q=80"
+                                 onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22600%22><rect width=%22800%22 height=%22600%22 fill=%22%2309090b%22/><text x=%2250%25%22 y=%2250%25%22 fill=%22%23d97706%22 font-family=%22sans-serif%22 font-size=%2228%22 font-weight=%22bold%22 text-anchor=%22middle%22>Brand Showcase</text></svg>'"
+                                 alt="Storefront Banner" class="w-full h-full object-cover transition-all duration-300">
+                            <div id="sf-hero-gradient" class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent pointer-events-none"></div>
+                            <div id="sf-hero-overlay-card" class="absolute bottom-4 left-4 right-4 p-4 rounded-2xl bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border border-white/20 dark:border-zinc-700/60 shadow-lg">
                                 <span id="sf-specialties-badge" class="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-brand-soft text-brand mb-1">
-                                    Coffee • MilkTea • FruitTea • Frappe
+                                    SKIN FADES • BEARD SCULPTING • HOT TOWEL SHAVE
                                 </span>
-                                <h3 id="sf-banner-title" class="font-display font-bold text-base text-zinc-900 dark:text-white">Freshly Prepared to Order</h3>
-                                <p id="sf-banner-subtitle" class="text-xs text-zinc-500 dark:text-zinc-400">Real-time stock availability • Instant store order</p>
+                                <h3 id="sf-banner-title" class="font-display font-bold text-base text-zinc-900 dark:text-white">Master Barbers • Walk-Ins & Appointments</h3>
+                                <p id="sf-banner-subtitle" class="text-xs text-zinc-500 dark:text-zinc-400">Real-time slot availability • Instant confirmation</p>
                             </div>
                         </div>
                     </div>
@@ -193,24 +205,47 @@
         <section id="sf-menu-section" class="py-14 sm:py-20 bg-white dark:bg-zinc-900/60 border-y border-zinc-200/80 dark:border-zinc-800">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 
-                <!-- Header + Search + Category Tabs -->
+                <!-- Editable Header + Search + Sort + Category Tabs -->
                 <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
                     <div>
-                        <span class="text-brand font-bold text-xs uppercase tracking-widest block mb-1.5">Live Store Catalog</span>
-                        <h2 id="sf-catalog-heading" class="font-display font-extrabold text-2xl sm:text-4xl tracking-tight">Menu & Offerings</h2>
+                        <span id="sf-catalog-eyebrow" class="text-brand font-bold text-xs uppercase tracking-widest block mb-1.5">Live Service & Rate Menu</span>
+                        <h2 id="sf-catalog-heading" class="font-display font-extrabold text-2xl sm:text-4xl tracking-tight">Services & Grooming Packages</h2>
                     </div>
 
-                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5">
                         <div class="relative">
                             <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                            <input type="text" id="sf-search-input" oninput="renderStorefrontCatalog()" placeholder="Search items..." class="w-full sm:w-60 pl-9 pr-4 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm focus:outline-none focus:border-brand">
+                            <input type="text" id="sf-search-input" oninput="renderStorefrontCatalog()" placeholder="Search services or items..." class="w-full sm:w-52 pl-9 pr-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-xs focus:outline-none focus:border-brand">
                         </div>
+                        <select id="sf-sort-select" onchange="renderStorefrontCatalog()" class="px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-xs font-semibold">
+                            <option value="featured">Sort: Featured</option>
+                            <option value="price-asc">Price: Low to High</option>
+                            <option value="price-desc">Price: High to Low</option>
+                        </select>
                         <div id="sf-category-tabs" class="flex flex-wrap items-center gap-1.5"></div>
                     </div>
                 </div>
 
                 <!-- Product / Service Cards Grid -->
                 <div id="sf-catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+        </section>
+
+        <!-- Verified Customer Reviews Section -->
+        <section id="sf-reviews-section" class="py-14 sm:py-16 border-b border-zinc-200/80 dark:border-zinc-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                    <div>
+                        <span id="sf-reviews-eyebrow" class="text-brand font-bold text-xs uppercase tracking-widest block mb-1.5">Verified Client Feedback</span>
+                        <h2 id="sf-reviews-heading" class="font-display font-extrabold text-2xl sm:text-3xl tracking-tight">What Customers Say</h2>
+                    </div>
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs font-bold">
+                        <i data-lucide="star" class="w-4 h-4 fill-amber-400 text-amber-400"></i>
+                        <span id="sf-reviews-summary-badge">4.9 Average Rating (142 Reviews)</span>
+                    </div>
+                </div>
+
+                <div id="sf-reviews-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
             </div>
         </section>
 
@@ -221,42 +256,45 @@
                     <div class="lg:col-span-5 p-6 sm:p-8 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex flex-col justify-between gap-6">
                         <div class="space-y-5">
                             <div>
-                                <span class="text-brand font-bold text-xs uppercase tracking-widest block mb-1.5">Visit Us</span>
-                                <h2 class="font-display font-extrabold text-2xl sm:text-3xl">Location & Hours</h2>
+                                <span id="sf-location-eyebrow" class="text-brand font-bold text-xs uppercase tracking-widest block mb-1.5">Visit Us</span>
+                                <h2 id="sf-location-heading" class="font-display font-extrabold text-2xl sm:text-3xl">Location & Hours</h2>
                             </div>
                             <div class="space-y-4 text-sm">
                                 <div class="flex items-start gap-3.5">
                                     <div class="w-9 h-9 rounded-xl bg-brand-soft text-brand flex items-center justify-center shrink-0"><i data-lucide="map-pin" class="w-4 h-4"></i></div>
                                     <div>
-                                        <div class="font-semibold">Address</div>
-                                        <p id="sf-detail-address" class="text-zinc-600 dark:text-zinc-400 mt-0.5">5075 P. Burgos St, Poblacion, Makati City, 1210 Metro Manila</p>
+                                        <div id="sf-label-address" class="font-semibold">Address</div>
+                                        <p id="sf-detail-address" class="text-zinc-600 dark:text-zinc-400 mt-0.5">059 S. Tuazon St., Brgy. Poblacion, Pateros, Metro Manila.</p>
                                     </div>
                                 </div>
                                 <div class="flex items-start gap-3.5">
                                     <div class="w-9 h-9 rounded-xl bg-brand-soft text-brand flex items-center justify-center shrink-0"><i data-lucide="clock" class="w-4 h-4"></i></div>
                                     <div>
-                                        <div class="font-semibold">Store Hours</div>
-                                        <p id="sf-detail-hours" class="text-zinc-600 dark:text-zinc-400 mt-0.5">Opens 10:00 AM – 10:00 PM</p>
+                                        <div id="sf-label-hours" class="font-semibold">Opening Hours</div>
+                                        <p id="sf-detail-hours" class="text-zinc-600 dark:text-zinc-400 mt-0.5">Opens 9:00 AM – 9:00 PM</p>
                                     </div>
                                 </div>
                                 <div class="flex items-start gap-3.5">
                                     <div class="w-9 h-9 rounded-xl bg-brand-soft text-brand flex items-center justify-center shrink-0"><i data-lucide="phone" class="w-4 h-4"></i></div>
                                     <div>
-                                        <div class="font-semibold">Contact Number</div>
-                                        <p id="sf-detail-phone" class="text-zinc-600 dark:text-zinc-400 mt-0.5">0915 568 2207</p>
+                                        <div id="sf-label-phone" class="font-semibold">Contact Number</div>
+                                        <p id="sf-detail-phone" class="text-zinc-600 dark:text-zinc-400 mt-0.5">0917 884 3190</p>
                                     </div>
                                 </div>
                             </div>
+
+                            <!-- Social Links Row -->
+                            <div id="sf-social-links" class="flex flex-wrap items-center gap-2 pt-2"></div>
                         </div>
-                        <a id="sf-detail-map-btn" href="https://maps.google.com/?q=5075+P.+Burgos+St,+Poblacion,+Makati+City,+1210+Metro+Manila" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold text-white bg-brand">
+                        <a id="sf-detail-map-btn" href="https://maps.google.com/?q=059+S.+Tuazon+St.,+Brgy.+Poblacion,+Pateros,+Metro+Manila" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold text-white bg-brand">
                             <i data-lucide="external-link" class="w-4 h-4"></i>
-                            <span>Open in Google Maps</span>
+                            <span id="sf-map-btn-label">Open in Google Maps</span>
                         </a>
                     </div>
 
                     <div class="lg:col-span-7 rounded-3xl overflow-hidden border border-zinc-200 dark:border-zinc-800 min-h-[320px] bg-zinc-200 dark:bg-zinc-800">
                         <iframe id="sf-map-iframe" class="w-full h-full min-h-[320px] border-0" loading="lazy"
-                            src="https://maps.google.com/maps?q=5075%20P.%20Burgos%20St,%20Poblacion,%20Makati%20City,%201210%20Metro%20Manila&t=&z=16&ie=UTF8&iwloc=&output=embed">
+                            src="https://maps.google.com/maps?q=059%20S.%20Tuazon%20St.,%20Brgy.%20Poblacion,%20Pateros,%20Metro%20Manila&t=&z=16&ie=UTF8&iwloc=&output=embed">
                         </iframe>
                     </div>
                 </div>
@@ -266,21 +304,82 @@
         <!-- Footer -->
         <footer class="py-8 border-t border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
-                <span id="sf-footer-name" class="font-semibold text-zinc-700 dark:text-zinc-300">Brew In The Queue</span>
-                <span>Powered by BizOS Storefront & POS</span>
+                <span id="sf-footer-name" class="font-semibold text-zinc-700 dark:text-zinc-300">Kingsmen Hair Studio</span>
+                <span id="sf-footer-tagline">All Rights Reserved • Instant Online Booking & Storefront</span>
             </div>
         </footer>
+
+        <!-- Floating Quick-Chat Button (Messenger / WhatsApp) -->
+        <a id="sf-floating-chat-btn" href="https://m.me/" target="_blank" rel="noopener noreferrer"
+           class="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-brand text-white font-bold text-xs shadow-2xl hover:scale-105 transition-transform">
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+            <span id="sf-floating-chat-label">Chat With Us</span>
+        </a>
     </div>
 
-    <!-- ==================== SLIDE-OVER CUSTOMER CART DRAWER ==================== -->
+    <!-- ==================== MODAL: ITEM OPTIONS / ADD-ONS PICKER ==================== -->
+    <div id="addon-modal-backdrop" onclick="closeAddonModal()" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-[60] hidden flex items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="w-full max-w-md rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 shadow-2xl space-y-5">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <span id="addon-modal-category" class="text-[11px] font-bold uppercase tracking-wider text-brand">Service</span>
+                    <h3 id="addon-modal-title" class="font-display font-extrabold text-xl mt-0.5">Item Name</h3>
+                    <p id="addon-modal-price" class="text-sm font-bold text-zinc-500 mt-0.5">₱400</p>
+                </div>
+                <button onclick="closeAddonModal()" class="p-2 rounded-xl text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <div class="space-y-2.5">
+                <div class="text-xs font-bold uppercase tracking-wider text-zinc-500">Optional Add-Ons / Upgrades</div>
+                <div id="addon-modal-options" class="space-y-2"></div>
+            </div>
+
+            <button onclick="confirmAddonSelection()" class="w-full py-3 rounded-xl font-bold text-sm text-white bg-brand shadow-md cursor-pointer flex items-center justify-center gap-2">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span id="addon-modal-confirm-btn">Add to Selection — ₱400</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: LIVE CUSTOMER ORDER / BOOKING TRACKER ==================== -->
+    <div id="tracker-modal-backdrop" onclick="closeTrackerModal()" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-[60] hidden flex items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="w-full max-w-lg rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-brand-soft text-brand flex items-center justify-center"><i data-lucide="search-check" class="w-5 h-5"></i></div>
+                    <div>
+                        <h3 class="font-display font-bold text-lg">Live Status Tracker</h3>
+                        <p class="text-xs text-zinc-500">Enter your Booking or Order Reference ID</p>
+                    </div>
+                </div>
+                <button onclick="closeTrackerModal()" class="p-2 rounded-xl text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <div class="flex gap-2">
+                <input type="text" id="tracker-id-input" placeholder="e.g. BK-1042 or ORD-1042" onkeydown="if(event.key==='Enter') lookupOrderStatus()"
+                    class="flex-1 px-4 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-sm font-mono uppercase">
+                <button onclick="lookupOrderStatus()" class="px-5 py-2.5 rounded-xl bg-brand text-white font-bold text-xs cursor-pointer">Check Status</button>
+            </div>
+
+            <!-- Quick Recent IDs Pills -->
+            <div id="tracker-recent-pills" class="flex flex-wrap items-center gap-1.5 text-[11px]"></div>
+
+            <!-- Lookup Result Box -->
+            <div id="tracker-result-box" class="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500">
+                Enter a reference code above to check live confirmation and preparation status.
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SLIDE-OVER CUSTOMER CART / BOOKING DRAWER ==================== -->
     <div id="cart-backdrop" onclick="toggleCartDrawer()" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden"></div>
     <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white dark:bg-zinc-900 border-l border-zinc-200 dark:border-zinc-800 z-50 transform translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
         <div class="p-5 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
             <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center"><i data-lucide="shopping-bag" class="w-4 h-4"></i></div>
+                <div class="w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center"><i data-lucide="calendar-check" id="drawer-header-icon" class="w-4 h-4"></i></div>
                 <div>
-                    <h3 class="font-display font-bold text-base">Your Order</h3>
-                    <p class="text-xs text-zinc-500">Sends directly to store POS & deducts stock</p>
+                    <h3 id="drawer-title-text" class="font-display font-bold text-base">Your Booking Summary</h3>
+                    <p id="drawer-subtitle-text" class="text-xs text-zinc-500">Select date, time & specialist below</p>
                 </div>
             </div>
             <button onclick="toggleCartDrawer()" class="p-2 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -288,47 +387,96 @@
 
         <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
 
-        <!-- Checkout Form -->
+        <!-- Checkout Form (Adapts Dynamically to Booking Mode vs. Ordering Mode) -->
         <form onsubmit="submitStorefrontOrder(event)" class="p-5 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 space-y-3">
-            <div class="flex items-center justify-between text-base font-display font-extrabold">
-                <span>Total Amount</span>
-                <span id="cart-total-amount" class="text-brand text-xl">₱0</span>
+            
+            <!-- Promo Code Row -->
+            <div class="flex gap-2">
+                <input type="text" id="checkout-promo-input" placeholder="Promo code (e.g. KINGSMEN10)" class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono uppercase">
+                <button type="button" onclick="applyPromoCode()" class="px-3.5 py-2 rounded-xl bg-zinc-800 text-white dark:bg-zinc-700 text-xs font-bold cursor-pointer">Apply</button>
+            </div>
+            <div id="checkout-promo-status" class="text-[11px] text-emerald-500 font-semibold hidden"></div>
+
+            <!-- Totals -->
+            <div class="space-y-1 pt-1">
+                <div id="cart-discount-row" class="hidden flex items-center justify-between text-xs text-emerald-500 font-semibold">
+                    <span>Promo Discount</span>
+                    <span id="cart-discount-amount">-₱0</span>
+                </div>
+                <div class="flex items-center justify-between text-base font-display font-extrabold">
+                    <span>Total Amount</span>
+                    <span id="cart-total-amount" class="text-brand text-xl">₱0</span>
+                </div>
             </div>
 
+            <!-- Customer Name & Contact -->
             <div class="grid grid-cols-2 gap-2.5">
                 <div>
-                    <label class="block text-[11px] font-semibold mb-1">Customer Name *</label>
-                    <input type="text" id="checkout-name" required placeholder="e.g. Camille R." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs">
+                    <label class="block text-[11px] font-semibold mb-1">Full Name *</label>
+                    <input type="text" id="checkout-name" required placeholder="e.g. Joshua M." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs">
                 </div>
                 <div>
-                    <label class="block text-[11px] font-semibold mb-1">Order Type</label>
-                    <select id="checkout-type" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs">
-                        <option value="Pickup">Store Pickup</option>
-                        <option value="Dine-In">Dine-In</option>
-                        <option value="Delivery">Local Delivery</option>
-                    </select>
+                    <label class="block text-[11px] font-semibold mb-1">Mobile Number *</label>
+                    <input type="tel" id="checkout-phone" required placeholder="0917 000 0000" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs">
                 </div>
             </div>
 
+            <!-- BOOKING MODE FIELDS (Date, Time Slot, Specialist/Barber) -->
+            <div id="checkout-booking-fields" class="space-y-2.5">
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-semibold mb-1">Preferred Date *</label>
+                        <input type="date" id="checkout-book-date" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold mb-1">Time Slot *</label>
+                        <select id="checkout-book-time" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs">
+                            <option value="10:00 AM">10:00 AM</option>
+                            <option value="11:30 AM">11:30 AM</option>
+                            <option value="1:00 PM">1:00 PM</option>
+                            <option value="2:30 PM">2:30 PM</option>
+                            <option value="4:00 PM">4:00 PM</option>
+                            <option value="5:30 PM">5:30 PM</option>
+                            <option value="7:00 PM">7:00 PM</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label id="checkout-staff-label" class="block text-[11px] font-semibold mb-1">Preferred Barber / Specialist</label>
+                    <select id="checkout-book-staff" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs"></select>
+                </div>
+            </div>
+
+            <!-- ORDERING MODE FIELDS (Fulfillment Type) -->
+            <div id="checkout-ordering-fields" class="hidden">
+                <label class="block text-[11px] font-semibold mb-1">Order Fulfillment</label>
+                <select id="checkout-order-type" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs">
+                    <option value="Pickup">Store Pickup</option>
+                    <option value="Dine-In">Dine-In</option>
+                    <option value="Delivery">Local Delivery</option>
+                </select>
+            </div>
+
+            <!-- Payment & Notes -->
             <div class="grid grid-cols-2 gap-2.5">
                 <div>
                     <label class="block text-[11px] font-semibold mb-1">Payment Method</label>
                     <select id="checkout-payment" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs">
+                        <option value="Pay at Shop / Cash">Pay at Shop / Cash</option>
                         <option value="GCash">GCash</option>
-                        <option value="Cash">Cash</option>
                         <option value="Maya">Maya</option>
                         <option value="Card">Credit / Debit Card</option>
                     </select>
                 </div>
                 <div>
-                    <label class="block text-[11px] font-semibold mb-1">Order Notes</label>
-                    <input type="text" id="checkout-notes" placeholder="Less ice, extra shot..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs">
+                    <label class="block text-[11px] font-semibold mb-1">Special Requests</label>
+                    <input type="text" id="checkout-notes" placeholder="Optional notes..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs">
                 </div>
             </div>
 
             <button type="submit" class="w-full py-3 rounded-xl font-bold text-sm text-white bg-brand shadow-md cursor-pointer flex items-center justify-center gap-2">
                 <i data-lucide="send" class="w-4 h-4"></i>
-                <span>Place Order & Send to Store</span>
+                <span id="checkout-submit-label">Confirm Appointment Booking</span>
             </button>
         </form>
     </aside>
@@ -345,7 +493,7 @@
             </div>
             <div>
                 <h2 class="font-display font-extrabold text-2xl">Owner & Admin Portal</h2>
-                <p class="text-xs text-zinc-500 mt-1">Enter Owner PIN (Default: <span class="font-mono font-bold">1234</span>) to manage sales, inventory, and website photos.</p>
+                <p class="text-xs text-zinc-500 mt-1">Enter Owner PIN (Default: <span class="font-mono font-bold">1234</span>) to manage bookings, sales, inventory, and 100% of website text & photos.</p>
             </div>
             <div class="space-y-3">
                 <input type="password" id="admin-pin-input" maxlength="6" placeholder="Enter PIN (1234)" onkeydown="if(event.key==='Enter') verifyAdminPin()"
@@ -366,10 +514,10 @@
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-zinc-200 dark:border-zinc-800">
                 <div>
                     <div class="flex items-center gap-2">
-                        <h1 id="admin-header-biz-name" class="font-display font-extrabold text-2xl">Brew In The Queue</h1>
+                        <h1 id="admin-header-biz-name" class="font-display font-extrabold text-2xl">Kingsmen Hair Studio</h1>
                         <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-brand-soft text-brand">Admin OS</span>
                     </div>
-                    <p class="text-xs text-zinc-500 mt-0.5">Manage live orders, inventory auto-deduction, storefront photos, and GitHub/Supabase sync.</p>
+                    <p class="text-xs text-zinc-500 mt-0.5">Edit every storefront label, switch Booking/Order mode, track inventory, and manage sales.</p>
                 </div>
 
                 <!-- 5 Admin Tabs -->
@@ -380,7 +528,7 @@
                     </button>
                     <button onclick="switchAdminTab('orders')" id="tab-btn-orders" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer text-zinc-600 dark:text-zinc-400">
                         <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
-                        <span>Orders & POS</span>
+                        <span>Queue & POS</span>
                         <span id="admin-pending-badge" class="px-1.5 py-0.2 rounded-full bg-amber-500 text-white text-[10px]">0</span>
                     </button>
                     <button onclick="switchAdminTab('inventory')" id="tab-btn-inventory" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer text-zinc-600 dark:text-zinc-400">
@@ -388,12 +536,12 @@
                         <span>Inventory</span>
                     </button>
                     <button onclick="switchAdminTab('customizer')" id="tab-btn-customizer" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer text-zinc-600 dark:text-zinc-400">
-                        <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
-                        <span>Site, Photos & Catalog</span>
+                        <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                        <span>Storefront, Copy & Photos</span>
                     </button>
                     <button onclick="switchAdminTab('cloud')" id="tab-btn-cloud" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer text-zinc-600 dark:text-zinc-400">
                         <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
-                        <span>Cloud & GitHub Sync</span>
+                        <span>Cloud Sync</span>
                     </button>
                 </div>
             </div>
@@ -401,10 +549,10 @@
             <!-- ==================== TAB 1: SALES & ANALYTICS ==================== -->
             <div id="admin-tab-analytics" class="admin-tab-panel space-y-6">
                 <div class="flex flex-wrap items-center justify-between gap-3">
-                    <h2 class="font-display font-bold text-lg">Financial & Sales Performance</h2>
+                    <h2 class="font-display font-bold text-lg">Financial & Performance Overview</h2>
                     <button onclick="exportSalesCSV()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 cursor-pointer">
                         <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                        <span>Export Sales CSV</span>
+                        <span>Export Report CSV</span>
                     </button>
                 </div>
 
@@ -413,29 +561,29 @@
                     <div class="p-5 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
                         <div class="text-xs font-semibold text-zinc-500">Gross Revenue</div>
                         <div id="kpi-revenue" class="font-display font-extrabold text-2xl sm:text-3xl mt-1 text-brand">₱0</div>
-                        <div class="text-[11px] text-emerald-500 font-medium mt-1">Completed & active sales</div>
+                        <div class="text-[11px] text-emerald-500 font-medium mt-1">Completed & active tickets</div>
                     </div>
                     <div class="p-5 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                        <div class="text-xs font-semibold text-zinc-500">Est. Gross Profit (After COGS)</div>
+                        <div class="text-xs font-semibold text-zinc-500">Est. Gross Profit (After Supplies)</div>
                         <div id="kpi-profit" class="font-display font-extrabold text-2xl sm:text-3xl mt-1 text-emerald-500">₱0</div>
-                        <div class="text-[11px] text-zinc-400 mt-1">Based on linked ingredient cost</div>
+                        <div class="text-[11px] text-zinc-400 mt-1">Net of linked supply COGS</div>
                     </div>
                     <div class="p-5 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                        <div class="text-xs font-semibold text-zinc-500">Total Orders</div>
+                        <div class="text-xs font-semibold text-zinc-500">Total Bookings / Orders</div>
                         <div id="kpi-orders" class="font-display font-extrabold text-2xl sm:text-3xl mt-1">0</div>
-                        <div class="text-[11px] text-zinc-400 mt-1">Storefront + Counter POS</div>
+                        <div class="text-[11px] text-zinc-400 mt-1">Online + Walk-In POS</div>
                     </div>
                     <div class="p-5 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                        <div class="text-xs font-semibold text-zinc-500">Average Order Value</div>
+                        <div class="text-xs font-semibold text-zinc-500">Average Ticket Value</div>
                         <div id="kpi-aov" class="font-display font-extrabold text-2xl sm:text-3xl mt-1">₱0</div>
-                        <div class="text-[11px] text-zinc-400 mt-1">Revenue per transaction</div>
+                        <div class="text-[11px] text-zinc-400 mt-1">Revenue per customer</div>
                     </div>
                 </div>
 
                 <!-- Charts & Breakdown -->
                 <div class="grid lg:grid-cols-12 gap-6">
                     <div class="lg:col-span-7 p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-4">
-                        <h3 class="font-display font-bold text-base">Top-Selling Products / Services</h3>
+                        <h3 class="font-display font-bold text-base">Top-Performing Services / Products</h3>
                         <div id="analytics-top-items" class="space-y-3"></div>
                     </div>
                     <div class="lg:col-span-5 p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-4">
@@ -445,15 +593,15 @@
                 </div>
             </div>
 
-            <!-- ==================== TAB 2: ORDERS & COUNTER POS ==================== -->
+            <!-- ==================== TAB 2: QUEUE & COUNTER POS ==================== -->
             <div id="admin-tab-orders" class="admin-tab-panel hidden">
                 <div class="grid lg:grid-cols-12 gap-6 items-start">
                     
-                    <!-- Left: Live Order Queue -->
+                    <!-- Left: Live Booking / Order Queue -->
                     <div class="lg:col-span-7 space-y-4">
                         <div class="flex items-center justify-between">
-                            <h2 class="font-display font-bold text-lg">Live Order Queue</h2>
-                            <span class="text-xs text-zinc-500">Cancelling an order restores inventory automatically</span>
+                            <h2 class="font-display font-bold text-lg">Live Bookings & Orders Queue</h2>
+                            <span class="text-xs text-zinc-500">Cancelling automatically restores deducted supplies</span>
                         </div>
                         <div id="admin-orders-list" class="space-y-3"></div>
                     </div>
@@ -468,10 +616,8 @@
                             <button onclick="clearPosCart()" class="text-xs text-rose-500 font-semibold hover:underline cursor-pointer">Clear</button>
                         </div>
 
-                        <!-- Quick Item Tap Grid -->
                         <div id="pos-quick-items" class="grid grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-1"></div>
 
-                        <!-- Current POS Ticket -->
                         <div class="pt-3 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
                             <div id="pos-ticket-lines" class="space-y-1.5 text-xs max-h-36 overflow-y-auto"></div>
                             <div class="flex items-center justify-between pt-2 border-t border-zinc-200 dark:border-zinc-800 font-display font-extrabold text-base">
@@ -481,7 +627,7 @@
                         </div>
 
                         <div class="grid grid-cols-2 gap-2">
-                            <input type="text" id="pos-customer-name" placeholder="Walk-in Guest" class="px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-xs">
+                            <input type="text" id="pos-customer-name" placeholder="Walk-in Client" class="px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-xs">
                             <select id="pos-payment-method" class="px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-xs">
                                 <option value="Cash">Cash</option>
                                 <option value="GCash">GCash</option>
@@ -498,28 +644,27 @@
                 </div>
             </div>
 
-            <!-- ==================== TAB 3: INVENTORY & RECIPES ==================== -->
+            <!-- ==================== TAB 3: INVENTORY & SUPPLIES ==================== -->
             <div id="admin-tab-inventory" class="admin-tab-panel hidden space-y-5">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                        <h2 class="font-display font-bold text-lg">Ingredient & SKU Inventory</h2>
-                        <p class="text-xs text-zinc-500">Linked items deduct automatically whenever a customer or walk-in order is placed.</p>
+                        <h2 class="font-display font-bold text-lg">Supplies & Ingredient Inventory</h2>
+                        <p class="text-xs text-zinc-500">Linked supplies deduct automatically whenever a booking or order is confirmed.</p>
                     </div>
                     <button onclick="toggleNewStockForm()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-brand cursor-pointer">
                         <i data-lucide="plus" class="w-4 h-4"></i>
-                        <span>Add New Stock Item</span>
+                        <span>Add New Supply / SKU</span>
                     </button>
                 </div>
 
-                <!-- Add New Stock Form (Collapsible) -->
                 <form id="new-stock-form" onsubmit="addNewInventoryItem(event)" class="hidden p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
                     <div>
-                        <label class="block text-[11px] font-semibold mb-1">Ingredient / SKU Name *</label>
-                        <input type="text" id="inv-new-name" required placeholder="e.g. Oat Milk" class="w-full px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs">
+                        <label class="block text-[11px] font-semibold mb-1">Supply / Ingredient Name *</label>
+                        <input type="text" id="inv-new-name" required placeholder="e.g. Styling Pomade" class="w-full px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs">
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold mb-1">Unit (pcs, ml, g)</label>
-                        <input type="text" id="inv-new-unit" required placeholder="ml" class="w-full px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs">
+                        <input type="text" id="inv-new-unit" required placeholder="pcs" class="w-full px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs">
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold mb-1">Starting Stock</label>
@@ -527,17 +672,16 @@
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold mb-1">Cost per Unit (₱)</label>
-                        <input type="number" step="0.01" id="inv-new-cost" required value="0.15" class="w-full px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs">
+                        <input type="number" step="0.01" id="inv-new-cost" required value="5.00" class="w-full px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs">
                     </div>
-                    <button type="submit" class="py-2 px-4 rounded-xl text-xs font-bold text-white bg-emerald-600 cursor-pointer">Save Stock</button>
+                    <button type="submit" class="py-2 px-4 rounded-xl text-xs font-bold text-white bg-emerald-600 cursor-pointer">Save Supply</button>
                 </form>
 
-                <!-- Inventory Table -->
                 <div class="overflow-x-auto rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
                     <table class="w-full text-left border-collapse text-xs">
                         <thead>
                             <tr class="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 uppercase text-[11px]">
-                                <th class="py-3.5 px-4">Item / Ingredient</th>
+                                <th class="py-3.5 px-4">Item / Supply</th>
                                 <th class="py-3.5 px-4">Current Stock</th>
                                 <th class="py-3.5 px-4">Reorder Alert</th>
                                 <th class="py-3.5 px-4">Unit Cost</th>
@@ -550,121 +694,293 @@
                 </div>
             </div>
 
-            <!-- ==================== TAB 4: SITE, PHOTOS & CATALOG CUSTOMIZER ==================== -->
+            <!-- ==================== TAB 4: STOREFRONT, COPY & PHOTOS CUSTOMIZER ==================== -->
             <div id="admin-tab-customizer" class="admin-tab-panel hidden space-y-8">
                 
-                <!-- Top Preset & Theme Bar -->
-                <div class="p-5 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 grid md:grid-cols-12 gap-4 items-center">
-                    <div class="md:col-span-5">
-                        <label class="block text-xs font-bold uppercase tracking-wider text-zinc-500 mb-1.5">Switch Industry Business Preset</label>
-                        <select id="admin-preset-select" onchange="loadBusinessPreset(this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-xs font-semibold">
+                <!-- 1. Industry Preset, Commerce Mode & Theme -->
+                <div class="p-5 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 grid sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1.5">1-Click Industry Preset</label>
+                        <select id="admin-preset-select" onchange="loadBusinessPreset(this.value)" class="w-full px-3 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-xs font-semibold">
+                            <option value="barber">✂️ Kingsmen Hair Studio (Barbershop)</option>
                             <option value="coffee">☕ Brew In The Queue (Coffee Shop)</option>
-                            <option value="barber">✂️ Urban Fade Barbershop (Grooming)</option>
                             <option value="dental">🦷 Poblacion Dental Clinic (Healthcare)</option>
                             <option value="repair">📱 TechFix Repair Hub (Electronics)</option>
                         </select>
                     </div>
-                    <div class="md:col-span-4">
-                        <label class="block text-xs font-bold uppercase tracking-wider text-zinc-500 mb-1.5">Brand Accent Color</label>
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1.5">Checkout Commerce Mode</label>
+                        <select id="edit-commerce-mode" onchange="updateBusinessField('commerceMode', this.value)" class="w-full px-3 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-xs font-semibold">
+                            <option value="booking">📅 Appointment Booking (Date/Time/Staff)</option>
+                            <option value="ordering">🛍️ Store Ordering (Pickup/Dine-In/Delivery)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1.5">Brand Accent Color</label>
                         <div class="flex items-center gap-2">
                             <input type="color" id="admin-accent-picker" oninput="updateBusinessField('accentColor', this.value)" class="w-10 h-10 rounded-xl cursor-pointer border-0 bg-transparent">
                             <input type="text" id="admin-accent-hex" oninput="updateBusinessField('accentColor', this.value)" class="w-full px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-xs font-mono uppercase">
                         </div>
                     </div>
-                    <div class="md:col-span-3">
-                        <label class="block text-xs font-bold uppercase tracking-wider text-zinc-500 mb-1.5">Storefront Theme</label>
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1.5">Color Theme</label>
                         <button onclick="toggleDarkMode()" class="w-full py-2.5 px-4 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer">
                             <i data-lucide="sun-moon" class="w-4 h-4 text-brand"></i>
-                            <span id="admin-theme-label">Toggle Dark / Light</span>
+                            <span>Toggle Dark / Light Mode</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- Brand Logo & Hero Banner Photo Uploaders -->
+                <!-- 2. Brand Logo & Hero Visual Framing Uploaders -->
                 <div class="grid md:grid-cols-2 gap-6">
                     <!-- Logo Uploader -->
                     <div class="p-5 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-4">
                         <div class="flex items-center justify-between">
-                            <h3 class="font-display font-bold text-base">1. Business Logo Photo</h3>
-                            <button onclick="clearLogoPhoto()" class="text-xs text-zinc-400 hover:text-rose-500 cursor-pointer">Use Default Icon</button>
+                            <h3 class="font-display font-bold text-base">Brand Logo Photo</h3>
+                            <button onclick="clearLogoPhoto()" class="text-xs text-zinc-400 hover:text-rose-500 cursor-pointer">Reset Icon</button>
                         </div>
                         <div class="flex items-center gap-4">
-                            <div id="admin-logo-preview" class="w-16 h-16 rounded-2xl bg-brand text-white flex items-center justify-center overflow-hidden shrink-0 border border-zinc-300 dark:border-zinc-700">
-                                <i data-lucide="coffee" class="w-8 h-8"></i>
-                            </div>
+                            <div id="admin-logo-preview" class="w-16 h-16 rounded-2xl bg-brand text-white flex items-center justify-center overflow-hidden shrink-0 border border-zinc-300 dark:border-zinc-700"></div>
                             <label class="flex-1 flex flex-col items-center justify-center p-4 border-2 border-dashed border-zinc-300 dark:border-zinc-700 rounded-2xl hover:border-brand cursor-pointer transition-colors text-center">
                                 <i data-lucide="upload-cloud" class="w-5 h-5 text-brand mb-1"></i>
-                                <span class="text-xs font-semibold">Click to Upload Logo</span>
-                                <span class="text-[11px] text-zinc-400">PNG, JPG or WebP (Auto-compressed)</span>
+                                <span class="text-xs font-semibold">Upload Logo Image</span>
+                                <span class="text-[11px] text-zinc-400">Appears in top navigation bar</span>
                                 <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'logo')">
                             </label>
                         </div>
                     </div>
 
-                    <!-- Hero Banner Photo Uploader -->
+                    <!-- Hero Showcase Photo + Fit Mode -->
                     <div class="p-5 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-4">
-                        <h3 class="font-display font-bold text-base">2. Storefront Hero Banner Photo</h3>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="font-display font-bold text-base">Hero Showcase Image & Fit</h3>
+                            <div class="flex items-center gap-2 text-xs">
+                                <select id="edit-hero-fit" onchange="updateBusinessField('heroImageFit', this.value)" class="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 font-semibold">
+                                    <option value="cover">Full Photo (Cover)</option>
+                                    <option value="contain">Centered Emblem/Logo (Contain)</option>
+                                </select>
+                                <label class="inline-flex items-center gap-1 cursor-pointer">
+                                    <input type="checkbox" id="edit-hero-card-visible" onchange="updateBusinessField('showHeroOverlayCard', this.checked)">
+                                    <span>Caption Card</span>
+                                </label>
+                            </div>
+                        </div>
                         <div class="flex items-center gap-4">
-                            <img id="admin-hero-preview" src="" alt="Hero Preview" class="w-24 h-16 rounded-xl object-cover border border-zinc-300 dark:border-zinc-700 shrink-0">
+                            <img id="admin-hero-preview" src="" alt="Hero Preview" class="w-24 h-16 rounded-xl object-cover bg-zinc-950 border border-zinc-300 dark:border-zinc-700 shrink-0">
                             <label class="flex-1 flex flex-col items-center justify-center p-4 border-2 border-dashed border-zinc-300 dark:border-zinc-700 rounded-2xl hover:border-brand cursor-pointer transition-colors text-center">
                                 <i data-lucide="image" class="w-5 h-5 text-brand mb-1"></i>
-                                <span class="text-xs font-semibold">Change Hero Cover Photo</span>
-                                <span class="text-[11px] text-zinc-400">Uploads to Supabase or Local Storage</span>
+                                <span class="text-xs font-semibold">Upload Hero Photo or Emblem</span>
+                                <span class="text-[11px] text-zinc-400">Use "Centered Emblem" if uploading a logo</span>
                                 <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'hero')">
                             </label>
                         </div>
                     </div>
                 </div>
 
-                <!-- Business Profile Details Form -->
-                <div class="p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-4">
-                    <h3 class="font-display font-bold text-base">3. Business Profile & Contact Details</h3>
+                <!-- 3. 100% Editable Storefront Labels, Buttons & Headings -->
+                <div class="p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="font-display font-bold text-base">100% Editable Storefront Text, Buttons & Section Labels</h3>
+                            <p class="text-xs text-zinc-500">Every single label visible to your customers can be customized here.</p>
+                        </div>
+                        <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
+                            <input type="checkbox" id="edit-show-announcement" onchange="updateCopyField('showAnnouncement', this.checked)">
+                            <span>Show Top Announcement Strip</span>
+                        </label>
+                    </div>
+
                     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
-                        <div>
-                            <label class="block font-semibold mb-1">Business Name</label>
-                            <input type="text" id="edit-biz-name" oninput="updateBusinessField('name', this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
-                        </div>
-                        <div>
-                            <label class="block font-semibold mb-1">Category</label>
-                            <input type="text" id="edit-biz-category" oninput="updateBusinessField('category', this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
-                        </div>
-                        <div>
-                            <label class="block font-semibold mb-1">Phone Number</label>
-                            <input type="text" id="edit-biz-phone" oninput="updateBusinessField('phone', this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
-                        </div>
-                        <div>
-                            <label class="block font-semibold mb-1">Store Hours</label>
-                            <input type="text" id="edit-biz-hours" oninput="updateBusinessField('hours', this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
-                        </div>
-                        <div>
-                            <label class="block font-semibold mb-1">Price Range</label>
-                            <input type="text" id="edit-biz-price" oninput="updateBusinessField('priceRange', this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
-                        </div>
-                        <div>
-                            <label class="block font-semibold mb-1">Owner Admin PIN</label>
-                            <input type="text" id="edit-biz-pin" oninput="updateBusinessField('adminPin', this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 font-mono">
-                        </div>
                         <div class="sm:col-span-2 lg:col-span-3">
-                            <label class="block font-semibold mb-1">Full Address (Updates Google Map Live)</label>
-                            <input type="text" id="edit-biz-address" onchange="updateBusinessField('address', this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                            <label class="block font-semibold mb-1">Top Announcement / Promo Banner Text</label>
+                            <input type="text" id="copy-announcement-text" oninput="updateCopyField('announcementText', this.value)" class="w-full px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
                         </div>
-                        <div class="sm:col-span-2 lg:col-span-3">
-                            <label class="block font-semibold mb-1">Hero Tagline</label>
-                            <input type="text" id="edit-biz-tagline" oninput="updateBusinessField('tagline', this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        <div>
+                            <label class="block font-semibold mb-1">Nav Link 1 (Catalog)</label>
+                            <input type="text" id="copy-nav-catalog" oninput="updateCopyField('navCatalogLabel', this.value)" class="w-full px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1">Nav Link 2 (Reviews)</label>
+                            <input type="text" id="copy-nav-reviews" oninput="updateCopyField('navReviewsLabel', this.value)" class="w-full px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1">Nav Link 3 (Location)</label>
+                            <input type="text" id="copy-nav-location" oninput="updateCopyField('navLocationLabel', this.value)" class="w-full px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1">Header Tracker Button</label>
+                            <input type="text" id="copy-track-btn" oninput="updateCopyField('trackBtnLabel', this.value)" class="w-full px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1">Header Bag / Cart Button</label>
+                            <input type="text" id="copy-cart-btn" oninput="updateCopyField('cartBtnLabel', this.value)" class="w-full px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1">Hero Primary Button</label>
+                            <input type="text" id="copy-hero-primary" oninput="updateCopyField('heroPrimaryCta', this.value)" class="w-full px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1">Hero Secondary Button</label>
+                            <input type="text" id="copy-hero-secondary" oninput="updateCopyField('heroSecondaryCta', this.value)" class="w-full px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1">Hero Card Headline</label>
+                            <input type="text" id="copy-banner-title" oninput="updateCopyField('bannerTitle', this.value)" class="w-full px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1">Hero Card Subtitle</label>
+                            <input type="text" id="copy-banner-subtitle" oninput="updateCopyField('bannerSubtitle', this.value)" class="w-full px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1">Catalog Eyebrow Text</label>
+                            <input type="text" id="copy-catalog-eyebrow" oninput="updateCopyField('catalogEyebrow', this.value)" class="w-full px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1">Catalog Section Title</label>
+                            <input type="text" id="copy-catalog-heading" oninput="updateCopyField('catalogHeading', this.value)" class="w-full px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1">Item Card Action Button</label>
+                            <input type="text" id="copy-item-add-btn" oninput="updateCopyField('itemAddBtnLabel', this.value)" class="w-full px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1">Drawer Title</label>
+                            <input type="text" id="copy-drawer-title" oninput="updateCopyField('drawerTitle', this.value)" class="w-full px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1">Checkout Confirm Button</label>
+                            <input type="text" id="copy-checkout-submit" oninput="updateCopyField('checkoutSubmitLabel', this.value)" class="w-full px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1">Specialist / Barber Field Label</label>
+                            <input type="text" id="copy-staff-label" oninput="updateCopyField('staffFieldLabel', this.value)" class="w-full px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1">Location Section Title</label>
+                            <input type="text" id="copy-location-heading" oninput="updateCopyField('locationHeading', this.value)" class="w-full px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1">Floating Chat Button Text</label>
+                            <input type="text" id="copy-chat-label" oninput="updateCopyField('floatingChatLabel', this.value)" class="w-full px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1">Footer Tagline</label>
+                            <input type="text" id="copy-footer-tagline" oninput="updateCopyField('footerTagline', this.value)" class="w-full px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
                         </div>
                     </div>
                 </div>
 
-                <!-- Product / Service Catalog Manager with Photo Upload -->
+                <!-- 4. Business Profile, Location & Social Chat Links -->
+                <div class="p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-4">
+                    <h3 class="font-display font-bold text-base">Business Profile, Location & Social Links</h3>
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+                        <div>
+                            <label class="block font-semibold mb-1">Business Name</label>
+                            <input type="text" id="edit-biz-name" oninput="updateBusinessField('name', this.value)" class="w-full px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1">Category</label>
+                            <input type="text" id="edit-biz-category" oninput="updateBusinessField('category', this.value)" class="w-full px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1">Specialties Eyebrow</label>
+                            <input type="text" id="edit-biz-specialties" oninput="updateBusinessField('specialties', this.value)" class="w-full px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1">Phone Number</label>
+                            <input type="text" id="edit-biz-phone" oninput="updateBusinessField('phone', this.value)" class="w-full px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1">Store Hours</label>
+                            <input type="text" id="edit-biz-hours" oninput="updateBusinessField('hours', this.value)" class="w-full px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1">Price Range</label>
+                            <input type="text" id="edit-biz-price" oninput="updateBusinessField('priceRange', this.value)" class="w-full px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1">Rating (e.g. 4.9)</label>
+                            <input type="text" id="edit-biz-rating" oninput="updateBusinessField('rating', this.value)" class="w-full px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1">Review Count</label>
+                            <input type="text" id="edit-biz-reviews-count" oninput="updateBusinessField('reviewCount', this.value)" class="w-full px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1">Owner Admin PIN</label>
+                            <input type="text" id="edit-biz-pin" oninput="updateBusinessField('adminPin', this.value)" class="w-full px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 font-mono">
+                        </div>
+                        <div class="sm:col-span-2 lg:col-span-3">
+                            <label class="block font-semibold mb-1">Full Address (Updates Google Map Live)</label>
+                            <input type="text" id="edit-biz-address" onchange="updateBusinessField('address', this.value)" class="w-full px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                        <div class="sm:col-span-2 lg:col-span-3">
+                            <label class="block font-semibold mb-1">Hero Tagline</label>
+                            <input type="text" id="edit-biz-tagline" oninput="updateBusinessField('tagline', this.value)" class="w-full px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1">Messenger / Chat URL</label>
+                            <input type="url" id="edit-social-messenger" oninput="updateSocialField('messenger', this.value)" placeholder="https://m.me/yourpage" class="w-full px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1">Instagram URL</label>
+                            <input type="url" id="edit-social-instagram" oninput="updateSocialField('instagram', this.value)" placeholder="https://instagram.com/..." class="w-full px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1">TikTok / Facebook URL</label>
+                            <input type="url" id="edit-social-tiktok" oninput="updateSocialField('tiktok', this.value)" placeholder="https://tiktok.com/@..." class="w-full px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. Staff / Barbers & Promo Codes Manager -->
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- Staff / Specialists -->
+                    <div class="p-5 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-3">
+                        <h3 class="font-display font-bold text-base">Specialists / Barbers / Staff List</h3>
+                        <p class="text-xs text-zinc-500">Shown in Booking Mode so clients can pick their preferred specialist.</p>
+                        <div class="flex gap-2">
+                            <input type="text" id="new-staff-input" placeholder="e.g. Master Barber Nico" class="flex-1 px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs">
+                            <button onclick="addStaffMember()" class="px-4 py-2 rounded-xl bg-brand text-white text-xs font-bold cursor-pointer">Add</button>
+                        </div>
+                        <div id="admin-staff-list" class="flex flex-wrap gap-2 pt-1"></div>
+                    </div>
+
+                    <!-- Promo Codes -->
+                    <div class="p-5 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-3">
+                        <h3 class="font-display font-bold text-base">Active Promo Codes</h3>
+                        <p class="text-xs text-zinc-500">Customers can enter these codes at checkout for percentage discounts.</p>
+                        <div class="flex gap-2">
+                            <input type="text" id="new-promo-code" placeholder="CODE (e.g. VIP20)" class="flex-1 px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs font-mono uppercase">
+                            <input type="number" id="new-promo-pct" placeholder="% Off" min="1" max="90" value="15" class="w-20 px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs font-mono">
+                            <button onclick="addPromoCode()" class="px-4 py-2 rounded-xl bg-brand text-white text-xs font-bold cursor-pointer">Add</button>
+                        </div>
+                        <div id="admin-promos-list" class="flex flex-wrap gap-2 pt-1"></div>
+                    </div>
+                </div>
+
+                <!-- 6. Customer Reviews Editor -->
+                <div class="p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-display font-bold text-base">Storefront Customer Testimonials</h3>
+                            <p class="text-xs text-zinc-500">Edit featured reviews shown on your public page.</p>
+                        </div>
+                        <button onclick="addCustomerReview()" class="px-3.5 py-2 rounded-xl bg-brand text-white text-xs font-bold cursor-pointer">+ Add Review</button>
+                    </div>
+                    <div id="admin-reviews-editor" class="grid md:grid-cols-3 gap-4"></div>
+                </div>
+
+                <!-- 7. Product / Service Catalog Manager with Photo Upload & Add-Ons -->
                 <div class="space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
-                            <h3 class="font-display font-bold text-lg">4. Products & Services (With Photo Upload)</h3>
-                            <p class="text-xs text-zinc-500">Add new products, swap photos from your device, or link an inventory item for automatic stock deduction.</p>
+                            <h3 class="font-display font-bold text-lg">Services / Products Catalog (Photos, Add-Ons & Supply Links)</h3>
+                            <p class="text-xs text-zinc-500">Add new services/products, upload photos, configure optional add-ons, or link supplies.</p>
                         </div>
                         <button onclick="addNewCatalogProduct()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-brand cursor-pointer shadow-sm">
                             <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                            <span>Add New Product / Service</span>
+                            <span>Add New Service / Item</span>
                         </button>
                     </div>
 
@@ -675,8 +991,6 @@
             <!-- ==================== TAB 5: CLOUD & GITHUB SYNC (SUPABASE) ==================== -->
             <div id="admin-tab-cloud" class="admin-tab-panel hidden space-y-6">
                 <div class="grid lg:grid-cols-12 gap-6">
-                    
-                    <!-- Left: Supabase Connection Credentials -->
                     <div class="lg:col-span-6 p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-4">
                         <div class="flex items-center gap-2.5">
                             <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
@@ -684,7 +998,7 @@
                             </div>
                             <div>
                                 <h3 class="font-display font-bold text-base">Supabase Real-Time Cloud Sync</h3>
-                                <p class="text-xs text-zinc-500">Sync orders, inventory, and uploaded photos across all phones & PCs on GitHub Pages.</p>
+                                <p class="text-xs text-zinc-500">Sync bookings, inventory, and uploaded photos across all devices on GitHub Pages.</p>
                             </div>
                         </div>
 
@@ -709,11 +1023,10 @@
                         </div>
 
                         <div id="sb-connection-message" class="text-xs text-zinc-500 pt-1">
-                            Currently saving automatically to browser local storage. Connect Supabase anytime to share live data across devices.
+                            Currently saving automatically to browser local storage. Connect Supabase anytime to share live data across phones & PCs.
                         </div>
                     </div>
 
-                    <!-- Right: 10-Second SQL Setup Script -->
                     <div class="lg:col-span-6 p-6 rounded-3xl bg-zinc-950 text-zinc-200 border border-zinc-800 space-y-4">
                         <div class="flex items-center justify-between">
                             <div>
@@ -726,7 +1039,7 @@
                             </button>
                         </div>
 
-                        <pre id="supabase-sql-block" class="p-3.5 rounded-2xl bg-zinc-900 border border-zinc-800 text-[11px] font-mono text-cyan-300 overflow-x-auto leading-relaxed">-- 1. Create table for real-time Storefront, Orders & Inventory
+                        <pre id="supabase-sql-block" class="p-3.5 rounded-2xl bg-zinc-900 border border-zinc-800 text-[11px] font-mono text-cyan-300 overflow-x-auto leading-relaxed">-- 1. Create table for real-time Storefront, Bookings & Inventory
 create table if not exists public.app_state (
   id text primary key,
   payload jsonb not null,
@@ -736,7 +1049,7 @@ alter table public.app_state enable row level security;
 create policy "Public read write app_state" on public.app_state
   for all using (true) with check (true);
 
--- 2. Create public storage bucket for uploaded product & banner photos
+-- 2. Create public storage bucket for uploaded photos
 insert into storage.buckets (id, name, public)
 values ('product-photos', 'product-photos', true)
 on conflict (id) do nothing;
@@ -745,7 +1058,6 @@ create policy "Public photo upload and read" on storage.objects
   for all using (bucket_id = 'product-photos')
   with check (bucket_id = 'product-photos');</pre>
                     </div>
-
                 </div>
             </div>
 
@@ -756,7 +1068,7 @@ create policy "Public photo upload and read" on storage.objects
     <!-- ========================== APPLICATION JAVASCRIPT ======================= -->
     <!-- ========================================================================= -->
     <script>
-        const STORAGE_KEY = "bizos_state_v2";
+        const STORAGE_KEY = "bizos_state_v3";
         const SB_CREDS_KEY = "bizos_supabase_creds_v1";
         let supabaseClient = null;
         let isCloudConnected = false;
@@ -764,15 +1076,160 @@ create policy "Public photo upload and read" on storage.objects
         let currentAdminTab = "analytics";
         let storefrontCategory = "All";
         let customerCart = [];
+        let appliedPromo = null;
         let posCart = [];
+        let pendingAddonProduct = null;
 
-        // ==================== INDUSTRY PRESETS ====================
+        // ==================== INDUSTRY PRESETS (WITH 100% EDITABLE COPY) ====================
         const PRESETS = {
+            barber: {
+                business: {
+                    name: "Kingsmen Hair Studio",
+                    category: "Barbershop & Grooming",
+                    commerceMode: "booking",
+                    specialties: "SKIN FADES • BEARD SCULPTING • HOT TOWEL SHAVE",
+                    tagline: "Precision cuts, classic hot-towel shaves, and modern grooming in the heart of Pateros & Makati.",
+                    rating: "4.9",
+                    reviewCount: "142",
+                    priceRange: "₱300–₱900",
+                    address: "059 S. Tuazon St., Brgy. Poblacion, Pateros, Metro Manila.",
+                    phone: "0917 884 3190",
+                    hours: "Opens 9:00 AM – 9:00 PM",
+                    accentColor: "#d97706",
+                    darkMode: true,
+                    icon: "scissors",
+                    logoUrl: "",
+                    heroImage: "https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=900&q=80",
+                    heroImageFit: "cover",
+                    showHeroOverlayCard: true,
+                    adminPin: "1234"
+                },
+                copy: {
+                    showAnnouncement: true,
+                    announcementText: "✨ New Client Special: Use code KINGSMEN10 for 10% OFF your first haircut or grooming package!",
+                    navCatalogLabel: "Services & Booking",
+                    navReviewsLabel: "Client Reviews",
+                    navLocationLabel: "Location & Hours",
+                    trackBtnLabel: "Track Booking",
+                    cartBtnLabel: "Booking Bag",
+                    heroPrimaryCta: "Book Appointment",
+                    heroSecondaryCta: "Get Directions",
+                    bannerTitle: "Master Barbers • Walk-Ins & Appointments",
+                    bannerSubtitle: "Real-time slot availability • Instant confirmation",
+                    catalogEyebrow: "Live Service & Rate Menu",
+                    catalogHeading: "Services & Grooming Packages",
+                    itemAddBtnLabel: "Book Service",
+                    drawerTitle: "Your Booking Summary",
+                    drawerSubtitle: "Select preferred date, time & barber",
+                    checkoutSubmitLabel: "Confirm Appointment Booking",
+                    staffFieldLabel: "Preferred Barber / Specialist",
+                    reviewsEyebrow: "Verified Client Feedback",
+                    reviewsHeading: "What Our Clients Say",
+                    locationEyebrow: "Visit The Studio",
+                    locationHeading: "Location & Hours",
+                    addressLabel: "Studio Address",
+                    hoursLabel: "Opening Hours",
+                    phoneLabel: "Direct Line",
+                    mapBtnLabel: "Open in Google Maps",
+                    floatingChatLabel: "Message Studio",
+                    footerTagline: "Precision Grooming • Instant Online Appointment Booking"
+                },
+                social: {
+                    messenger: "https://m.me/",
+                    instagram: "https://instagram.com/",
+                    tiktok: "https://tiktok.com/"
+                },
+                staff: ["Any Available Barber", "Master Barber Marco", "Senior Barber Leo", "Stylist Nico"],
+                promos: [
+                    { code: "KINGSMEN10", discountPct: 10 },
+                    { code: "FADE15", discountPct: 15 }
+                ],
+                reviews: [
+                    { author: "Rafael S.", rating: 5, text: "Cleanest skin fade in Pateros! Zero wait time when booking online and great attention to detail." },
+                    { author: "Carlo M.", rating: 5, text: "The Full Gent Package with the hot towel shave is worth every peso. Super relaxing vibe." },
+                    { author: "Jomar D.", rating: 5, text: "Consistent cuts every single visit. Easy to pick my preferred barber and time slot." }
+                ],
+                inventory: [
+                    { id: "inv-cape", name: "Disposable Neck Strips", unit: "pcs", qty: 300, reorderLevel: 50, costPerUnit: 1.50 },
+                    { id: "inv-blade", name: "Single-Use Straight Razor Blades", unit: "pcs", qty: 200, reorderLevel: 40, costPerUnit: 4.00 },
+                    { id: "inv-pomade", name: "Matte Clay Styling Pomade", unit: "g", qty: 1000, reorderLevel: 200, costPerUnit: 0.60 },
+                    { id: "inv-towel", name: "Steamed Eucalyptus Towel Kit", unit: "pcs", qty: 90, reorderLevel: 20, costPerUnit: 12.00 }
+                ],
+                catalog: [
+                    {
+                        id: "b-1",
+                        name: "Signature Skin Fade & Style",
+                        category: "Haircuts",
+                        price: 400,
+                        desc: "Zero-gap skin fade, shear top work, straight-razor neck finish, and matte clay styling.",
+                        image: "https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=600&q=80",
+                        addons: [
+                            { name: "Beard Line-Up & Trim", price: 150 },
+                            { name: "Invigorating Hair Wash", price: 100 }
+                        ],
+                        recipe: [{ invId: "inv-cape", qty: 1 }, { invId: "inv-blade", qty: 1 }, { invId: "inv-pomade", qty: 10 }]
+                    },
+                    {
+                        id: "b-2",
+                        name: "Classic Executive Scissor Cut",
+                        category: "Haircuts",
+                        price: 350,
+                        desc: "Tailored scissor cut, tapered neckline, hot towel refresh, and blow-dry finish.",
+                        image: "https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=crop&w=600&q=80",
+                        addons: [
+                            { name: "Beard Line-Up & Trim", price: 150 },
+                            { name: "Scalp Tonic Massage", price: 120 }
+                        ],
+                        recipe: [{ invId: "inv-cape", qty: 1 }, { invId: "inv-pomade", qty: 8 }]
+                    },
+                    {
+                        id: "b-3",
+                        name: "Hot Towel Beard Sculpt & Shave",
+                        category: "Beard",
+                        price: 300,
+                        desc: "Eucalyptus steam towel wrap, straight-razor detailing, and soothing aftershave balm.",
+                        image: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=600&q=80",
+                        addons: [
+                            { name: "Charcoal Nose & Cheek Strip", price: 100 }
+                        ],
+                        recipe: [{ invId: "inv-blade", qty: 1 }, { invId: "inv-towel", qty: 1 }]
+                    },
+                    {
+                        id: "b-4",
+                        name: "The Full Kingsmen Package",
+                        category: "Packages",
+                        price: 750,
+                        desc: "Signature skin fade, hot towel beard sculpt, hair wash, and 15-min shoulder massage.",
+                        image: "https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=600&q=80",
+                        addons: [],
+                        recipe: [{ invId: "inv-cape", qty: 1 }, { invId: "inv-blade", qty: 1 }, { invId: "inv-towel", qty: 1 }, { invId: "inv-pomade", qty: 15 }]
+                    }
+                ],
+                orders: [
+                    {
+                        id: "BK-1042",
+                        customer: "Joshua M.",
+                        phone: "0917 555 0192",
+                        type: "Appointment",
+                        bookingDate: new Date().toISOString().slice(0, 10),
+                        bookingTime: "3:00 PM",
+                        staff: "Master Barber Marco",
+                        payment: "GCash",
+                        notes: "Mid skin fade, keep texture on top",
+                        status: "Confirmed",
+                        createdAt: new Date(Date.now() - 1000 * 60 * 15).toISOString(),
+                        total: 550,
+                        cogs: 11.5,
+                        items: [{ prodId: "b-1", name: "Signature Skin Fade & Style (+ Beard Line-Up & Trim)", price: 550, qty: 1 }]
+                    }
+                ]
+            },
             coffee: {
                 business: {
                     name: "Brew In The Queue",
                     category: "Coffee shop",
-                    specialties: "Coffee • MilkTea • FruitTea • Frappe",
+                    commerceMode: "ordering",
+                    specialties: "COFFEE • MILKTEA • FRUITTEA • FRAPPE",
                     tagline: "Your neighborhood Coffee shop in Poblacion. Serving handcrafted Coffee, MilkTea, FruitTea, and ice-blended Frappes daily.",
                     rating: "4.7",
                     reviewCount: "61",
@@ -785,15 +1242,60 @@ create policy "Public photo upload and read" on storage.objects
                     icon: "coffee",
                     logoUrl: "",
                     heroImage: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=80",
+                    heroImageFit: "cover",
+                    showHeroOverlayCard: true,
                     adminPin: "1234"
                 },
+                copy: {
+                    showAnnouncement: true,
+                    announcementText: "☕ Poblacion Promo: Use code BREW10 for 10% OFF pickup & delivery orders!",
+                    navCatalogLabel: "Menu & Order",
+                    navReviewsLabel: "Customer Reviews",
+                    navLocationLabel: "Location & Hours",
+                    trackBtnLabel: "Track Order",
+                    cartBtnLabel: "Order Cart",
+                    heroPrimaryCta: "Order Online Now",
+                    heroSecondaryCta: "Get Directions",
+                    bannerTitle: "Freshly Brewed to Order",
+                    bannerSubtitle: "Real-time stock availability • Instant store pickup",
+                    catalogEyebrow: "Handcrafted Drinks Menu",
+                    catalogHeading: "Menu & Offerings",
+                    itemAddBtnLabel: "Add to Order",
+                    drawerTitle: "Your Order Cart",
+                    drawerSubtitle: "Sends directly to barista queue",
+                    checkoutSubmitLabel: "Place Order & Send to Store",
+                    staffFieldLabel: "Assigned Barista",
+                    reviewsEyebrow: "61 Google & Store Reviews",
+                    reviewsHeading: "What Coffee Lovers Say",
+                    locationEyebrow: "Visit Our Cafe",
+                    locationHeading: "Location & Hours",
+                    addressLabel: "Cafe Address",
+                    hoursLabel: "Store Hours",
+                    phoneLabel: "Contact Number",
+                    mapBtnLabel: "Open in Google Maps",
+                    floatingChatLabel: "Chat With Cafe",
+                    footerTagline: "Handcrafted Coffee, MilkTea & Frappes in Poblacion"
+                },
+                social: {
+                    messenger: "https://m.me/",
+                    instagram: "https://instagram.com/",
+                    tiktok: "https://tiktok.com/"
+                },
+                staff: ["Barista Counter"],
+                promos: [
+                    { code: "BREW10", discountPct: 10 }
+                ],
+                reviews: [
+                    { author: "Camille R.", rating: 5, text: "Best Iced Spanish Latte on P. Burgos St! Super creamy and balanced espresso." },
+                    { author: "Marco D.", rating: 5, text: "Love their Okinawa Brown Sugar Milk Tea and fast pickup ordering." },
+                    { author: "Andrea L.", rating: 5, text: "Cozy spot, friendly baristas, and very affordable prices." }
+                ],
                 inventory: [
                     { id: "inv-beans", name: "Espresso Roast Beans", unit: "g", qty: 2500, reorderLevel: 500, costPerUnit: 0.85 },
                     { id: "inv-milk", name: "Fresh Whole Milk", unit: "ml", qty: 12000, reorderLevel: 2000, costPerUnit: 0.09 },
                     { id: "inv-cond", name: "Sweetened Condensed Milk", unit: "ml", qty: 4000, reorderLevel: 800, costPerUnit: 0.14 },
                     { id: "inv-cups", name: "16oz Iced Cups + Lid", unit: "pcs", qty: 180, reorderLevel: 40, costPerUnit: 6.50 },
-                    { id: "inv-boba", name: "Brown Sugar Boba Pearls", unit: "g", qty: 3000, reorderLevel: 600, costPerUnit: 0.18 },
-                    { id: "inv-matcha", name: "Uji Matcha Powder", unit: "g", qty: 800, reorderLevel: 150, costPerUnit: 1.40 }
+                    { id: "inv-boba", name: "Brown Sugar Boba Pearls", unit: "g", qty: 3000, reorderLevel: 600, costPerUnit: 0.18 }
                 ],
                 catalog: [
                     {
@@ -803,144 +1305,60 @@ create policy "Public photo upload and read" on storage.objects
                         price: 135,
                         desc: "Double shot espresso blended with velvety condensed milk and fresh milk over ice.",
                         image: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=600&q=80",
+                        addons: [
+                            { name: "Extra Espresso Shot", price: 35 },
+                            { name: "Oat Milk Upgrade", price: 40 }
+                        ],
                         recipe: [{ invId: "inv-beans", qty: 18 }, { invId: "inv-milk", qty: 180 }, { invId: "inv-cond", qty: 30 }, { invId: "inv-cups", qty: 1 }]
                     },
                     {
                         id: "prod-2",
-                        name: "Dark Choco Mocha Overload",
-                        category: "Coffee",
-                        price: 150,
-                        desc: "Rich Belgian cocoa fused with bold espresso and creamy milk foam.",
-                        image: "https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=600&q=80",
-                        recipe: [{ invId: "inv-beans", qty: 18 }, { invId: "inv-milk", qty: 200 }, { invId: "inv-cups", qty: 1 }]
-                    },
-                    {
-                        id: "prod-3",
                         name: "Okinawa Brown Sugar Milk Tea",
                         category: "MilkTea",
                         price: 120,
                         desc: "Roasted brown sugar syrup swirled with Assam black tea and chewy pearls.",
                         image: "https://images.unsplash.com/photo-1558857563-b371033873b8?auto=format&fit=crop&w=600&q=80",
+                        addons: [
+                            { name: "Cream Cheese Cap", price: 35 },
+                            { name: "Extra Boba Pearls", price: 25 }
+                        ],
                         recipe: [{ invId: "inv-milk", qty: 180 }, { invId: "inv-boba", qty: 60 }, { invId: "inv-cups", qty: 1 }]
                     },
                     {
-                        id: "prod-4",
-                        name: "Passionfruit Jasmine Fruit Tea",
-                        category: "FruitTea",
-                        price: 115,
-                        desc: "Cold-brewed jasmine green tea infused with tropical passionfruit.",
-                        image: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=600&q=80",
-                        recipe: [{ invId: "inv-cups", qty: 1 }]
-                    },
-                    {
-                        id: "prod-5",
+                        id: "prod-3",
                         name: "Caramel Macchiato Ice Frappe",
                         category: "Frappe",
                         price: 165,
                         desc: "Ice-blended vanilla coffee frappe drizzled with house caramel.",
                         image: "https://images.unsplash.com/photo-1577968897966-3d4325b36b61?auto=format&fit=crop&w=600&q=80",
+                        addons: [
+                            { name: "Whipped Cream & Drizzle", price: 25 }
+                        ],
                         recipe: [{ invId: "inv-beans", qty: 18 }, { invId: "inv-milk", qty: 150 }, { invId: "inv-cups", qty: 1 }]
-                    },
-                    {
-                        id: "prod-6",
-                        name: "Matcha Cream Cheese Milk Tea",
-                        category: "MilkTea",
-                        price: 145,
-                        desc: "Ceremonial Uji matcha topped with a savory salted cream cheese cap.",
-                        image: "https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=600&q=80",
-                        recipe: [{ invId: "inv-matcha", qty: 12 }, { invId: "inv-milk", qty: 180 }, { invId: "inv-cups", qty: 1 }]
                     }
                 ],
                 orders: [
                     {
                         id: "ORD-1042",
                         customer: "Camille R.",
+                        phone: "0915 111 2233",
                         type: "Pickup",
                         payment: "GCash",
                         notes: "Less ice please",
-                        status: "Pending",
+                        status: "Confirmed",
                         createdAt: new Date(Date.now() - 1000 * 60 * 12).toISOString(),
                         total: 270,
                         cogs: 76.4,
                         items: [{ prodId: "prod-1", name: "Signature Iced Spanish Latte", price: 135, qty: 2 }]
-                    },
-                    {
-                        id: "ORD-1041",
-                        customer: "Marco D.",
-                        type: "Dine-In",
-                        payment: "Cash",
-                        notes: "",
-                        status: "Completed",
-                        createdAt: new Date(Date.now() - 1000 * 60 * 55).toISOString(),
-                        total: 265,
-                        cogs: 69.3,
-                        items: [
-                            { prodId: "prod-3", name: "Okinawa Brown Sugar Milk Tea", price: 120, qty: 1 },
-                            { prodId: "prod-6", name: "Matcha Cream Cheese Milk Tea", price: 145, qty: 1 }
-                        ]
                     }
                 ]
-            },
-            barber: {
-                business: {
-                    name: "Urban Fade Barbershop",
-                    category: "Barbershop & Grooming",
-                    specialties: "Skin Fades • Beard Sculpting • Hot Towel Shave",
-                    tagline: "Precision cuts, classic hot-towel shaves, and modern grooming in the heart of Makati.",
-                    rating: "4.9",
-                    reviewCount: "142",
-                    priceRange: "₱300–₱900",
-                    address: "4912 Kalayaan Ave, Poblacion, Makati City, 1210 Metro Manila",
-                    phone: "0917 884 3190",
-                    hours: "Opens 9:00 AM – 9:00 PM",
-                    accentColor: "#d97706",
-                    darkMode: true,
-                    icon: "scissors",
-                    logoUrl: "",
-                    heroImage: "https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=900&q=80",
-                    adminPin: "1234"
-                },
-                inventory: [
-                    { id: "inv-cape", name: "Disposable Neck Strips", unit: "pcs", qty: 300, reorderLevel: 50, costPerUnit: 1.50 },
-                    { id: "inv-blade", name: "Single-Use Straight Razor Blades", unit: "pcs", qty: 200, reorderLevel: 40, costPerUnit: 4.00 },
-                    { id: "inv-pomade", name: "Matte Clay Styling Pomade", unit: "g", qty: 1000, reorderLevel: 200, costPerUnit: 0.60 }
-                ],
-                catalog: [
-                    {
-                        id: "b-1",
-                        name: "Signature Skin Fade & Style",
-                        category: "Haircuts",
-                        price: 400,
-                        desc: "Zero-gap skin fade, shear cut, razor neck finish, and matte clay styling.",
-                        image: "https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=600&q=80",
-                        recipe: [{ invId: "inv-cape", qty: 1 }, { invId: "inv-blade", qty: 1 }, { invId: "inv-pomade", qty: 10 }]
-                    },
-                    {
-                        id: "b-2",
-                        name: "Hot Towel Beard Sculpt",
-                        category: "Beard",
-                        price: 300,
-                        desc: "Eucalyptus steam towel treatment and straight-razor line-up.",
-                        image: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=600&q=80",
-                        recipe: [{ invId: "inv-blade", qty: 1 }]
-                    },
-                    {
-                        id: "b-3",
-                        name: "The Full Gent Package",
-                        category: "Packages",
-                        price: 750,
-                        desc: "Haircut, beard sculpt, charcoal mask, and relaxing shoulder massage.",
-                        image: "https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=crop&w=600&q=80",
-                        recipe: [{ invId: "inv-cape", qty: 1 }, { invId: "inv-blade", qty: 1 }, { invId: "inv-pomade", qty: 15 }]
-                    }
-                ],
-                orders: []
             },
             dental: {
                 business: {
                     name: "Poblacion Dental Clinic",
                     category: "Dental & Aesthetic Care",
-                    specialties: "General Dentistry • Orthodontics • Teeth Whitening",
+                    commerceMode: "booking",
+                    specialties: "PREVENTIVE • ORTHODONTICS • TEETH WHITENING",
                     tagline: "Gentle, modern, and pain-free dental care for families and professionals.",
                     rating: "4.8",
                     reviewCount: "98",
@@ -953,8 +1371,48 @@ create policy "Public photo upload and read" on storage.objects
                     icon: "heart-pulse",
                     logoUrl: "",
                     heroImage: "https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=900&q=80",
+                    heroImageFit: "cover",
+                    showHeroOverlayCard: true,
                     adminPin: "1234"
                 },
+                copy: {
+                    showAnnouncement: true,
+                    announcementText: "🦷 Free Digital Oral Consultation when you book any cleaning or whitening session online!",
+                    navCatalogLabel: "Treatments",
+                    navReviewsLabel: "Patient Stories",
+                    navLocationLabel: "Clinic Hours",
+                    trackBtnLabel: "Track Visit",
+                    cartBtnLabel: "Treatment Plan",
+                    heroPrimaryCta: "Schedule Visit",
+                    heroSecondaryCta: "Get Directions",
+                    bannerTitle: "Licensed Dental Specialists",
+                    bannerSubtitle: "Sterile modern facility • Instant online scheduling",
+                    catalogEyebrow: "Dental Services",
+                    catalogHeading: "Treatments & Rates",
+                    itemAddBtnLabel: "Select Treatment",
+                    drawerTitle: "Appointment Summary",
+                    drawerSubtitle: "Choose your preferred date & dentist",
+                    checkoutSubmitLabel: "Book Dental Appointment",
+                    staffFieldLabel: "Preferred Dentist",
+                    reviewsEyebrow: "Patient Testimonials",
+                    reviewsHeading: "Trusted by Families",
+                    locationEyebrow: "Visit Clinic",
+                    locationHeading: "Location & Clinic Hours",
+                    addressLabel: "Clinic Address",
+                    hoursLabel: "Clinic Hours",
+                    phoneLabel: "Reception Desk",
+                    mapBtnLabel: "Open in Google Maps",
+                    floatingChatLabel: "Ask Reception",
+                    footerTagline: "Modern Gentle Dentistry • Online Appointment System"
+                },
+                social: { messenger: "https://m.me/", instagram: "https://instagram.com/", tiktok: "" },
+                staff: ["Any Available Dentist", "Dr. Alyssa Reyes, DMD", "Dr. Kenji Tan, DMD"],
+                promos: [{ code: "SMILE10", discountPct: 10 }],
+                reviews: [
+                    { author: "Bea T.", rating: 5, text: "Very gentle cleaning and painless procedure. Scheduling online saved me so much time." },
+                    { author: "Paolo G.", rating: 5, text: "Spotless clinic and transparent pricing with zero surprise fees." },
+                    { author: "Mina C.", rating: 5, text: "Best dental experience I've had in Makati!" }
+                ],
                 inventory: [
                     { id: "inv-kit", name: "Sterile Dental Exam Kit", unit: "pcs", qty: 120, reorderLevel: 25, costPerUnit: 45.00 },
                     { id: "inv-gel", name: "LED Whitening Gel Syringe", unit: "pcs", qty: 40, reorderLevel: 10, costPerUnit: 350.00 }
@@ -965,8 +1423,9 @@ create policy "Public photo upload and read" on storage.objects
                         name: "Oral Prophylaxis (Deep Cleaning)",
                         category: "Preventive",
                         price: 1200,
-                        desc: "Ultrasonic plaque removal with airflow stain polishing.",
+                        desc: "Ultrasonic plaque removal with airflow stain polishing and fluoride treatment.",
                         image: "https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=600&q=80",
+                        addons: [{ name: "Panoramic Digital X-Ray", price: 800 }],
                         recipe: [{ invId: "inv-kit", qty: 1 }]
                     },
                     {
@@ -974,8 +1433,9 @@ create policy "Public photo upload and read" on storage.objects
                         name: "Laser Teeth Whitening",
                         category: "Cosmetic",
                         price: 4500,
-                        desc: "In-office LED whitening session for up to 6 shades brighter.",
+                        desc: "In-office LED whitening session for up to 6 shades brighter in 45 minutes.",
                         image: "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=600&q=80",
+                        addons: [],
                         recipe: [{ invId: "inv-kit", qty: 1 }, { invId: "inv-gel", qty: 1 }]
                     }
                 ],
@@ -985,7 +1445,8 @@ create policy "Public photo upload and read" on storage.objects
                 business: {
                     name: "TechFix Repair Hub",
                     category: "Electronics & Phone Repair",
-                    specialties: "Screen Replacement • Battery Swap • Laptop Tune-up",
+                    commerceMode: "booking",
+                    specialties: "SCREEN REPAIR • BATTERY SWAP • LAPTOP TUNE-UP",
                     tagline: "Fast, same-day repairs for smartphones, tablets, and laptops with 90-day warranty.",
                     rating: "4.8",
                     reviewCount: "215",
@@ -998,8 +1459,48 @@ create policy "Public photo upload and read" on storage.objects
                     icon: "cpu",
                     logoUrl: "",
                     heroImage: "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=900&q=80",
+                    heroImageFit: "cover",
+                    showHeroOverlayCard: true,
                     adminPin: "1234"
                 },
+                copy: {
+                    showAnnouncement: true,
+                    announcementText: "⚡ Express 45-Minute Screen & Battery Replacement • 90-Day Parts Warranty!",
+                    navCatalogLabel: "Repair Services",
+                    navReviewsLabel: "Customer Reviews",
+                    navLocationLabel: "Shop Location",
+                    trackBtnLabel: "Track Repair",
+                    cartBtnLabel: "Repair Ticket",
+                    heroPrimaryCta: "Book Repair Slot",
+                    heroSecondaryCta: "Get Directions",
+                    bannerTitle: "Certified Micro-Soldering & Parts",
+                    bannerSubtitle: "Genuine grade parts • Transparent flat rates",
+                    catalogEyebrow: "Repair Menu",
+                    catalogHeading: "Device Repair & Upgrades",
+                    itemAddBtnLabel: "Select Repair",
+                    drawerTitle: "Repair Drop-Off Summary",
+                    drawerSubtitle: "Reserve your express repair slot",
+                    checkoutSubmitLabel: "Book Repair Appointment",
+                    staffFieldLabel: "Assigned Technician",
+                    reviewsEyebrow: "215+ Verified Repairs",
+                    reviewsHeading: "Customer Reviews",
+                    locationEyebrow: "Drop-Off Hub",
+                    locationHeading: "Location & Hours",
+                    addressLabel: "Shop Address",
+                    hoursLabel: "Operating Hours",
+                    phoneLabel: "Tech Hotline",
+                    mapBtnLabel: "Open in Google Maps",
+                    floatingChatLabel: "Ask a Technician",
+                    footerTagline: "Same-Day Device Repairs • 90-Day Warranty"
+                },
+                social: { messenger: "https://m.me/", instagram: "", tiktok: "" },
+                staff: ["Any Available Technician", "Lead Tech Ryan", "Hardware Specialist Gab"],
+                promos: [{ code: "FIX10", discountPct: 10 }],
+                reviews: [
+                    { author: "Kevin P.", rating: 5, text: "Replaced my iPhone OLED screen in 40 minutes while I waited. Looks brand new!" },
+                    { author: "Trisha V.", rating: 5, text: "Honest diagnostics and super fair pricing compared to mall kiosks." },
+                    { author: "Danilo R.", rating: 5, text: "Battery health back to 100% and tracked my repair status live." }
+                ],
                 inventory: [
                     { id: "inv-oled", name: "Universal OLED Display Panel", unit: "pcs", qty: 25, reorderLevel: 5, costPerUnit: 1100.00 },
                     { id: "inv-batt", name: "High-Capacity Li-Ion Cell", unit: "pcs", qty: 40, reorderLevel: 8, costPerUnit: 420.00 }
@@ -1010,8 +1511,9 @@ create policy "Public photo upload and read" on storage.objects
                         name: "Smartphone OLED Screen Replacement",
                         category: "Phones",
                         price: 2400,
-                        desc: "Calibrated OEM display replacement completed in 45 minutes.",
+                        desc: "Calibrated OLED display replacement completed in 45 minutes with water-seal gasket.",
                         image: "https://images.unsplash.com/photo-1512499617640-c74ae3a79d37?auto=format&fit=crop&w=600&q=80",
+                        addons: [{ name: "Tempered Glass Armor", price: 250 }],
                         recipe: [{ invId: "inv-oled", qty: 1 }]
                     },
                     {
@@ -1021,6 +1523,7 @@ create policy "Public photo upload and read" on storage.objects
                         price: 1100,
                         desc: "Restore 100% battery health with zero-cycle certified cells.",
                         image: "https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=600&q=80",
+                        addons: [],
                         recipe: [{ invId: "inv-batt", qty: 1 }]
                     }
                 ],
@@ -1033,11 +1536,21 @@ create policy "Public photo upload and read" on storage.objects
         function loadInitialState() {
             try {
                 const saved = localStorage.getItem(STORAGE_KEY);
-                if (saved) return JSON.parse(saved);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    // Merge defaults safely so no property is ever undefined
+                    return {
+                        ...JSON.parse(JSON.stringify(PRESETS.barber)),
+                        ...parsed,
+                        business: { ...PRESETS.barber.business, ...(parsed.business || {}) },
+                        copy: { ...PRESETS.barber.copy, ...(parsed.copy || {}) },
+                        social: { ...PRESETS.barber.social, ...(parsed.social || {}) }
+                    };
+                }
             } catch (e) {
                 console.warn("Local storage load fallback:", e);
             }
-            return JSON.parse(JSON.stringify(PRESETS.coffee));
+            return JSON.parse(JSON.stringify(PRESETS.barber));
         }
 
         function persistState(pushToCloud = true) {
@@ -1053,6 +1566,9 @@ create policy "Public photo upload and read" on storage.objects
 
         // ==================== INITIALIZATION ====================
         document.addEventListener("DOMContentLoaded", () => {
+            const dateInput = document.getElementById("checkout-book-date");
+            if (dateInput) dateInput.value = new Date().toISOString().slice(0, 10);
+
             applyThemeAndBrand();
             renderStorefront();
             renderCartDrawer();
@@ -1132,6 +1648,13 @@ create policy "Public photo upload and read" on storage.objects
         function renderStorefront() {
             applyThemeAndBrand();
             const biz = appState.business;
+            const copy = appState.copy;
+            const isBooking = biz.commerceMode === "booking";
+
+            // Announcement Strip
+            const annBar = document.getElementById("sf-announcement-bar");
+            annBar.classList.toggle("hidden", !copy.showAnnouncement);
+            document.getElementById("sf-announcement-text").textContent = copy.announcementText;
 
             // Logo
             const logoWrap = document.getElementById("sf-logo-wrapper");
@@ -1141,11 +1664,18 @@ create policy "Public photo upload and read" on storage.objects
                 logoWrap.innerHTML = `<i data-lucide="${biz.icon || 'store'}" class="w-6 h-6"></i>`;
             }
 
+            // Header & Editable Nav Labels
             document.getElementById("sf-business-name").textContent = biz.name;
             document.getElementById("sf-category").textContent = biz.category;
+            document.getElementById("sf-nav-catalog-link").textContent = copy.navCatalogLabel;
+            document.getElementById("sf-nav-reviews-link").textContent = copy.navReviewsLabel;
+            document.getElementById("sf-nav-location-link").textContent = copy.navLocationLabel;
+            document.getElementById("sf-track-btn-label").textContent = copy.trackBtnLabel;
+            document.getElementById("sf-cart-btn-label").textContent = copy.cartBtnLabel;
             document.getElementById("sf-nav-phone-text").textContent = biz.phone;
             document.getElementById("sf-nav-phone").href = `tel:${biz.phone.replace(/\s+/g, '')}`;
 
+            // Hero Details & Editable Buttons
             document.getElementById("sf-rating").textContent = biz.rating;
             document.getElementById("sf-reviews").textContent = `${biz.reviewCount} Reviews`;
             document.getElementById("sf-price-range").textContent = biz.priceRange;
@@ -1153,22 +1683,105 @@ create policy "Public photo upload and read" on storage.objects
             document.getElementById("sf-hero-tagline").textContent = biz.tagline;
             document.getElementById("sf-hours").textContent = biz.hours;
             document.getElementById("sf-short-address").textContent = biz.address;
-            document.getElementById("sf-specialties-badge").textContent = biz.specialties;
-            document.getElementById("sf-hero-image").src = biz.heroImage;
+            document.getElementById("sf-hero-primary-cta").textContent = copy.heroPrimaryCta;
+            document.getElementById("sf-hero-secondary-cta").textContent = copy.heroSecondaryCta;
 
+            // Hero Image & Framing Mode (Cover vs Contain)
+            const heroImg = document.getElementById("sf-hero-image");
+            heroImg.src = biz.heroImage;
+            if (biz.heroImageFit === "contain") {
+                heroImg.className = "w-full h-full object-contain p-8 pb-24 transition-all duration-300";
+                document.getElementById("sf-hero-gradient").classList.add("hidden");
+            } else {
+                heroImg.className = "w-full h-full object-cover transition-all duration-300";
+                document.getElementById("sf-hero-gradient").classList.remove("hidden");
+            }
+
+            // Hero Overlay Caption Card
+            document.getElementById("sf-hero-overlay-card").classList.toggle("hidden", biz.showHeroOverlayCard === false);
+            document.getElementById("sf-specialties-badge").textContent = biz.specialties;
+            document.getElementById("sf-banner-title").textContent = copy.bannerTitle;
+            document.getElementById("sf-banner-subtitle").textContent = copy.bannerSubtitle;
+
+            // Catalog Section Headings
+            document.getElementById("sf-catalog-eyebrow").textContent = copy.catalogEyebrow;
+            document.getElementById("sf-catalog-heading").textContent = copy.catalogHeading;
+
+            // Reviews Section
+            document.getElementById("sf-reviews-eyebrow").textContent = copy.reviewsEyebrow;
+            document.getElementById("sf-reviews-heading").textContent = copy.reviewsHeading;
+            document.getElementById("sf-reviews-summary-badge").textContent = `${biz.rating} Average Rating (${biz.reviewCount} Reviews)`;
+            renderStorefrontReviews();
+
+            // Location Section
             const mapsUrl = `https://maps.google.com/?q=${encodeURIComponent(biz.address)}`;
             document.getElementById("sf-directions-link").href = mapsUrl;
             document.getElementById("sf-detail-map-btn").href = mapsUrl;
+            document.getElementById("sf-location-eyebrow").textContent = copy.locationEyebrow;
+            document.getElementById("sf-location-heading").textContent = copy.locationHeading;
+            document.getElementById("sf-label-address").textContent = copy.addressLabel;
+            document.getElementById("sf-label-hours").textContent = copy.hoursLabel;
+            document.getElementById("sf-label-phone").textContent = copy.phoneLabel;
+            document.getElementById("sf-map-btn-label").textContent = copy.mapBtnLabel;
             document.getElementById("sf-detail-address").textContent = biz.address;
             document.getElementById("sf-detail-hours").textContent = biz.hours;
             document.getElementById("sf-detail-phone").textContent = biz.phone;
-            document.getElementById("sf-footer-name").textContent = biz.name;
 
             const mapIframe = document.getElementById("sf-map-iframe");
             const expectedSrc = `https://maps.google.com/maps?q=${encodeURIComponent(biz.address)}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
             if (mapIframe.src !== expectedSrc) mapIframe.src = expectedSrc;
 
+            // Social Links & Floating Chat
+            const socialBox = document.getElementById("sf-social-links");
+            const socials = [];
+            if (appState.social.messenger) socials.push(`<a href="${escapeHtml(appState.social.messenger)}" target="_blank" class="px-3 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:text-brand text-xs font-semibold">Messenger</a>`);
+            if (appState.social.instagram) socials.push(`<a href="${escapeHtml(appState.social.instagram)}" target="_blank" class="px-3 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:text-brand text-xs font-semibold">Instagram</a>`);
+            if (appState.social.tiktok) socials.push(`<a href="${escapeHtml(appState.social.tiktok)}" target="_blank" class="px-3 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:text-brand text-xs font-semibold">TikTok</a>`);
+            socialBox.innerHTML = socials.join("");
+
+            const floatChat = document.getElementById("sf-floating-chat-btn");
+            if (appState.social.messenger) {
+                floatChat.classList.remove("hidden");
+                floatChat.href = appState.social.messenger;
+                document.getElementById("sf-floating-chat-label").textContent = copy.floatingChatLabel;
+            } else {
+                floatChat.classList.add("hidden");
+            }
+
+            // Footer
+            document.getElementById("sf-footer-name").textContent = biz.name;
+            document.getElementById("sf-footer-tagline").textContent = copy.footerTagline;
+
+            // Drawer Mode Setup
+            document.getElementById("drawer-title-text").textContent = copy.drawerTitle;
+            document.getElementById("drawer-subtitle-text").textContent = copy.drawerSubtitle;
+            document.getElementById("checkout-submit-label").textContent = copy.checkoutSubmitLabel;
+            document.getElementById("checkout-staff-label").textContent = copy.staffFieldLabel;
+            document.getElementById("checkout-booking-fields").classList.toggle("hidden", !isBooking);
+            document.getElementById("checkout-ordering-fields").classList.toggle("hidden", isBooking);
+
+            const staffSelect = document.getElementById("checkout-book-staff");
+            staffSelect.innerHTML = (appState.staff || ["Any Available"]).map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+
             renderStorefrontCatalog();
+        }
+
+        function renderStorefrontReviews() {
+            const grid = document.getElementById("sf-reviews-grid");
+            grid.innerHTML = (appState.reviews || []).map(r => `
+                <div class="p-5 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-3 shadow-xs">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-1 text-amber-400">
+                            ${Array(Number(r.rating) || 5).fill('<i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400"></i>').join("")}
+                        </div>
+                        <span class="text-[11px] font-semibold text-emerald-500 flex items-center gap-1">
+                            <i data-lucide="badge-check" class="w-3.5 h-3.5"></i> Verified
+                        </span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">"${escapeHtml(r.text)}"</p>
+                    <div class="text-xs font-bold text-zinc-900 dark:text-white">— ${escapeHtml(r.author)}</div>
+                </div>
+            `).join("");
         }
 
         function checkProductStockAvailability(product) {
@@ -1198,11 +1811,16 @@ create policy "Public photo upload and read" on storage.objects
             `).join("");
 
             const search = (document.getElementById("sf-search-input")?.value || "").toLowerCase();
-            const filtered = appState.catalog.filter(p => {
+            const sortBy = document.getElementById("sf-sort-select")?.value || "featured";
+
+            let filtered = appState.catalog.filter(p => {
                 const matchCat = storefrontCategory === "All" || p.category === storefrontCategory;
                 const matchSearch = p.name.toLowerCase().includes(search) || (p.desc || "").toLowerCase().includes(search);
                 return matchCat && matchSearch;
             });
+
+            if (sortBy === "price-asc") filtered.sort((a, b) => Number(a.price) - Number(b.price));
+            if (sortBy === "price-desc") filtered.sort((a, b) => Number(b.price) - Number(a.price));
 
             const grid = document.getElementById("sf-catalog-grid");
             if (filtered.length === 0) {
@@ -1210,8 +1828,11 @@ create policy "Public photo upload and read" on storage.objects
                 return;
             }
 
+            const addBtnText = appState.copy.itemAddBtnLabel || "Select Item";
+
             grid.innerHTML = filtered.map(prod => {
                 const stock = checkProductStockAvailability(prod);
+                const hasAddons = prod.addons && prod.addons.length > 0;
                 const fallbackSvg = `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='400'><rect width='600' height='400' fill='%2327272a'/><text x='50%' y='50%' fill='%23a1a1aa' font-family='sans-serif' font-size='20' text-anchor='middle'>${encodeURIComponent(prod.name)}</text></svg>`;
                 return `
                 <div class="group rounded-3xl overflow-hidden bg-[#fdfbf7] dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700/80 flex flex-col justify-between shadow-xs hover:shadow-lg transition-all">
@@ -1223,8 +1844,8 @@ create policy "Public photo upload and read" on storage.objects
                                 ${escapeHtml(prod.category)}
                             </span>
                             ${!stock.available
-                                ? `<span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-[11px] font-extrabold uppercase bg-rose-600 text-white">Sold Out</span>`
-                                : (stock.maxServings <= 10 ? `<span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-white">Only ${stock.maxServings} left</span>` : '')
+                                ? `<span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-[11px] font-extrabold uppercase bg-rose-600 text-white">Unavailable</span>`
+                                : (hasAddons ? `<span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-zinc-900/80 text-white backdrop-blur-xs">+ Options</span>` : '')
                             }
                         </div>
                         <div class="p-5">
@@ -1237,14 +1858,14 @@ create policy "Public photo upload and read" on storage.objects
                     </div>
 
                     <div class="px-5 pb-5">
-                        <button onclick="addToCustomerCart('${prod.id}')" ${!stock.available ? 'disabled' : ''}
+                        <button onclick="handleCatalogItemClick('${prod.id}')" ${!stock.available ? 'disabled' : ''}
                             class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                                 stock.available
                                 ? 'bg-brand text-white shadow-xs active:scale-98'
                                 : 'bg-zinc-200 dark:bg-zinc-700 text-zinc-400 cursor-not-allowed'
                             }">
                             <i data-lucide="plus" class="w-4 h-4"></i>
-                            <span>${stock.available ? 'Add to Order' : 'Out of Stock'}</span>
+                            <span>${stock.available ? escapeHtml(addBtnText) : 'Out of Stock'}</span>
                         </button>
                     </div>
                 </div>`;
@@ -1257,7 +1878,107 @@ create policy "Public photo upload and read" on storage.objects
             renderStorefrontCatalog();
         }
 
-        // ==================== CUSTOMER CART & ORDER SUBMISSION ====================
+        // ==================== ITEM ADD-ONS MODAL ====================
+        function handleCatalogItemClick(prodId) {
+            const prod = appState.catalog.find(p => p.id === prodId);
+            if (!prod) return;
+            if (prod.addons && prod.addons.length > 0) {
+                pendingAddonProduct = prod;
+                document.getElementById("addon-modal-category").textContent = prod.category;
+                document.getElementById("addon-modal-title").textContent = prod.name;
+                document.getElementById("addon-modal-price").textContent = `Base Rate: ₱${Number(prod.price).toLocaleString()}`;
+                document.getElementById("addon-modal-options").innerHTML = prod.addons.map((ad, i) => `
+                    <label class="flex items-center justify-between p-3 rounded-2xl bg-zinc-100 dark:bg-zinc-800 cursor-pointer border border-transparent hover:border-brand">
+                        <div class="flex items-center gap-2.5">
+                            <input type="checkbox" class="addon-checkbox w-4 h-4 accent-amber-500" data-idx="${i}" onchange="recalcAddonModalTotal()">
+                            <span class="text-xs font-semibold">${escapeHtml(ad.name)}</span>
+                        </div>
+                        <span class="text-xs font-mono font-bold text-brand">+₱${Number(ad.price).toLocaleString()}</span>
+                    </label>
+                `).join("");
+                recalcAddonModalTotal();
+                document.getElementById("addon-modal-backdrop").classList.remove("hidden");
+                lucide.createIcons();
+            } else {
+                addToCustomerCart(prod.id, prod.name, Number(prod.price));
+            }
+        }
+
+        function recalcAddonModalTotal() {
+            if (!pendingAddonProduct) return;
+            let total = Number(pendingAddonProduct.price);
+            document.querySelectorAll(".addon-checkbox:checked").forEach(cb => {
+                const ad = pendingAddonProduct.addons[Number(cb.dataset.idx)];
+                if (ad) total += Number(ad.price);
+            });
+            document.getElementById("addon-modal-confirm-btn").textContent = `${appState.copy.itemAddBtnLabel} — ₱${total.toLocaleString()}`;
+        }
+
+        function confirmAddonSelection() {
+            if (!pendingAddonProduct) return;
+            let total = Number(pendingAddonProduct.price);
+            const chosen = [];
+            document.querySelectorAll(".addon-checkbox:checked").forEach(cb => {
+                const ad = pendingAddonProduct.addons[Number(cb.dataset.idx)];
+                if (ad) {
+                    total += Number(ad.price);
+                    chosen.push(ad.name);
+                }
+            });
+            const finalName = chosen.length ? `${pendingAddonProduct.name} (+ ${chosen.join(", ")})` : pendingAddonProduct.name;
+            addToCustomerCart(pendingAddonProduct.id, finalName, total);
+            closeAddonModal();
+        }
+
+        function closeAddonModal() {
+            document.getElementById("addon-modal-backdrop").classList.add("hidden");
+            pendingAddonProduct = null;
+        }
+
+        // ==================== CUSTOMER TRACKER MODAL ====================
+        function openTrackerModal() {
+            document.getElementById("tracker-modal-backdrop").classList.remove("hidden");
+            const recent = appState.orders.slice(0, 4);
+            document.getElementById("tracker-recent-pills").innerHTML = recent.length
+                ? `<span class="text-zinc-400">Recent IDs:</span>` + recent.map(o => `
+                    <button onclick="document.getElementById('tracker-id-input').value='${o.id}'; lookupOrderStatus();"
+                        class="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:border-brand border border-transparent font-mono font-bold cursor-pointer">${o.id}</button>
+                  `).join("")
+                : "";
+            lucide.createIcons();
+        }
+
+        function closeTrackerModal() {
+            document.getElementById("tracker-modal-backdrop").classList.add("hidden");
+        }
+
+        function lookupOrderStatus() {
+            const code = document.getElementById("tracker-id-input").value.trim().toUpperCase();
+            const box = document.getElementById("tracker-result-box");
+            const found = appState.orders.find(o => o.id.toUpperCase() === code);
+            if (!found) {
+                box.innerHTML = `<span class="text-rose-500 font-semibold">No booking or order found with ID "${escapeHtml(code)}".</span>`;
+                return;
+            }
+            box.innerHTML = `
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="font-mono font-extrabold text-sm text-zinc-900 dark:text-white">${found.id} • ${escapeHtml(found.customer)}</span>
+                        <span class="px-2.5 py-0.5 rounded-full font-bold bg-brand-soft text-brand">${found.status}</span>
+                    </div>
+                    ${found.bookingDate ? `<div class="text-zinc-600 dark:text-zinc-300 font-semibold">📅 ${found.bookingDate} at ${found.bookingTime} • ${escapeHtml(found.staff || '')}</div>` : ''}
+                    <div class="space-y-1 text-zinc-500">
+                        ${found.items.map(i => `<div>• ${i.qty}x ${escapeHtml(i.name)}</div>`).join("")}
+                    </div>
+                    <div class="pt-2 border-t border-zinc-200 dark:border-zinc-800 flex justify-between font-bold text-zinc-900 dark:text-white">
+                        <span>Payment: ${found.payment}</span>
+                        <span class="text-brand">Total: ₱${found.total.toLocaleString()}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==================== CUSTOMER CART / BOOKING DRAWER ====================
         function toggleCartDrawer() {
             const drawer = document.getElementById("cart-drawer");
             const backdrop = document.getElementById("cart-backdrop");
@@ -1267,22 +1988,22 @@ create policy "Public photo upload and read" on storage.objects
             if (isClosed) renderCartDrawer();
         }
 
-        function addToCustomerCart(prodId) {
+        function addToCustomerCart(prodId, displayName, unitPrice) {
             const prod = appState.catalog.find(p => p.id === prodId);
             if (!prod) return;
             const stock = checkProductStockAvailability(prod);
-            const existing = customerCart.find(c => c.prodId === prodId);
-            const currentQty = existing ? existing.qty : 0;
+            const totalSameProd = customerCart.filter(c => c.prodId === prodId).reduce((s, c) => s + c.qty, 0);
 
-            if (currentQty + 1 > stock.maxServings) {
-                showToast(`Sorry, only ${stock.maxServings} available in stock.`);
+            if (totalSameProd + 1 > stock.maxServings) {
+                showToast(`Sorry, only ${stock.maxServings} slots/items available.`);
                 return;
             }
+            const existing = customerCart.find(c => c.prodId === prodId && c.name === displayName);
             if (existing) existing.qty += 1;
-            else customerCart.push({ prodId: prod.id, name: prod.name, price: Number(prod.price), qty: 1 });
+            else customerCart.push({ prodId, name: displayName, price: unitPrice, qty: 1 });
 
             updateCartBadge();
-            showToast(`Added ${prod.name} to order`);
+            showToast(`Added "${displayName}"`);
         }
 
         function updateCartBadge() {
@@ -1290,17 +2011,35 @@ create policy "Public photo upload and read" on storage.objects
             document.getElementById("cart-badge-count").textContent = count;
         }
 
+        function applyPromoCode() {
+            const code = document.getElementById("checkout-promo-input").value.trim().toUpperCase();
+            const match = (appState.promos || []).find(p => p.code.toUpperCase() === code);
+            const statusEl = document.getElementById("checkout-promo-status");
+            if (match) {
+                appliedPromo = match;
+                statusEl.textContent = `✓ Promo "${match.code}" applied (${match.discountPct}% OFF)`;
+                statusEl.classList.remove("hidden");
+                showToast(`Applied ${match.discountPct}% discount!`);
+            } else {
+                appliedPromo = null;
+                statusEl.classList.add("hidden");
+                showToast("Invalid promo code.");
+            }
+            renderCartDrawer();
+        }
+
         function renderCartDrawer() {
             updateCartBadge();
             const container = document.getElementById("cart-items-container");
             if (customerCart.length === 0) {
-                container.innerHTML = `<div class="text-center py-14 text-xs text-zinc-500">Your order cart is empty. Add items from the menu!</div>`;
+                container.innerHTML = `<div class="text-center py-14 text-xs text-zinc-500">Your selection is empty. Pick a service or item from the catalog!</div>`;
                 document.getElementById("cart-total-amount").textContent = "₱0";
+                document.getElementById("cart-discount-row").classList.add("hidden");
                 return;
             }
-            let total = 0;
+            let subtotal = 0;
             container.innerHTML = customerCart.map((item, idx) => {
-                total += item.price * item.qty;
+                subtotal += item.price * item.qty;
                 return `
                 <div class="p-3 rounded-2xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-between gap-3">
                     <div>
@@ -1314,7 +2053,16 @@ create policy "Public photo upload and read" on storage.objects
                     </div>
                 </div>`;
             }).join("");
-            document.getElementById("cart-total-amount").textContent = `₱${total.toLocaleString()}`;
+
+            let discount = 0;
+            if (appliedPromo) {
+                discount = Math.round(subtotal * (appliedPromo.discountPct / 100));
+                document.getElementById("cart-discount-row").classList.remove("hidden");
+                document.getElementById("cart-discount-amount").textContent = `-₱${discount.toLocaleString()}`;
+            } else {
+                document.getElementById("cart-discount-row").classList.add("hidden");
+            }
+            document.getElementById("cart-total-amount").textContent = `₱${Math.max(0, subtotal - discount).toLocaleString()}`;
         }
 
         function changeCartQty(idx, delta) {
@@ -1326,30 +2074,59 @@ create policy "Public photo upload and read" on storage.objects
         function submitStorefrontOrder(e) {
             e.preventDefault();
             if (customerCart.length === 0) {
-                showToast("Please add at least 1 item to your order.");
+                showToast("Please select at least 1 service or item first.");
                 return;
             }
-            const customer = document.getElementById("checkout-name").value.trim() || "Online Guest";
-            const type = document.getElementById("checkout-type").value;
+            const isBooking = appState.business.commerceMode === "booking";
+            const customer = document.getElementById("checkout-name").value.trim() || "Guest";
+            const phone = document.getElementById("checkout-phone").value.trim();
             const payment = document.getElementById("checkout-payment").value;
             const notes = document.getElementById("checkout-notes").value.trim();
 
-            createOrderRecord({ customer, type, payment, notes, items: [...customerCart], initialStatus: "Pending" });
+            const details = isBooking
+                ? {
+                    type: "Appointment",
+                    bookingDate: document.getElementById("checkout-book-date").value,
+                    bookingTime: document.getElementById("checkout-book-time").value,
+                    staff: document.getElementById("checkout-book-staff").value
+                }
+                : {
+                    type: document.getElementById("checkout-order-type").value
+                };
+
+            const created = createOrderRecord({
+                customer,
+                phone,
+                payment,
+                notes,
+                items: [...customerCart],
+                initialStatus: isBooking ? "Confirmed" : "Pending",
+                discountPct: appliedPromo ? appliedPromo.discountPct : 0,
+                ...details
+            });
 
             customerCart = [];
+            appliedPromo = null;
+            document.getElementById("checkout-promo-input").value = "";
+            document.getElementById("checkout-promo-status").classList.add("hidden");
             document.getElementById("checkout-notes").value = "";
             renderCartDrawer();
             toggleCartDrawer();
             renderStorefrontCatalog();
+
+            // Automatically open Tracker modal showing their new confirmation ID
+            document.getElementById("tracker-id-input").value = created.id;
+            openTrackerModal();
+            lookupOrderStatus();
         }
 
-        // ==================== ORDER CREATION & INVENTORY DEDUCTION ====================
-        function createOrderRecord({ customer, type, payment, notes, items, initialStatus }) {
-            let total = 0;
+        // ==================== RECORD CREATION & INVENTORY AUTO-DEDUCTION ====================
+        function createOrderRecord({ customer, phone = "", type, bookingDate = "", bookingTime = "", staff = "", payment, notes, items, initialStatus, discountPct = 0 }) {
+            let subtotal = 0;
             let totalCogs = 0;
 
             for (const line of items) {
-                total += line.price * line.qty;
+                subtotal += line.price * line.qty;
                 const prod = appState.catalog.find(p => p.id === line.prodId);
                 if (prod && prod.recipe) {
                     for (const ing of prod.recipe) {
@@ -1363,10 +2140,18 @@ create policy "Public photo upload and read" on storage.objects
                 }
             }
 
-            const newOrder = {
-                id: `ORD-${Math.floor(1000 + Math.random() * 9000)}`,
+            const discount = Math.round(subtotal * (discountPct / 100));
+            const total = Math.max(0, subtotal - discount);
+            const prefix = type === "Appointment" ? "BK" : "ORD";
+
+            const newRecord = {
+                id: `${prefix}-${Math.floor(1000 + Math.random() * 9000)}`,
                 customer,
+                phone,
                 type,
+                bookingDate,
+                bookingTime,
+                staff,
                 payment,
                 notes,
                 status: initialStatus,
@@ -1376,16 +2161,16 @@ create policy "Public photo upload and read" on storage.objects
                 items
             };
 
-            appState.orders.unshift(newOrder);
+            appState.orders.unshift(newRecord);
             persistState(true);
-            showToast(`Order ${newOrder.id} placed! Inventory updated.`);
+            showToast(`Confirmed ${newRecord.id}! Supplies & sales updated.`);
+            return newRecord;
         }
 
         function updateOrderStatus(orderId, newStatus) {
             const order = appState.orders.find(o => o.id === orderId);
             if (!order) return;
 
-            // Restore inventory if transitioning to Cancelled
             if (newStatus === "Cancelled" && order.status !== "Cancelled") {
                 for (const line of order.items) {
                     const prod = appState.catalog.find(p => p.id === line.prodId);
@@ -1396,9 +2181,9 @@ create policy "Public photo upload and read" on storage.objects
                         }
                     }
                 }
-                showToast(`Order ${orderId} cancelled & stock restored.`);
+                showToast(`${orderId} cancelled & supplies restored.`);
             } else {
-                showToast(`Order ${orderId} marked as ${newStatus}`);
+                showToast(`${orderId} updated to ${newStatus}`);
             }
 
             order.status = newStatus;
@@ -1409,8 +2194,8 @@ create policy "Public photo upload and read" on storage.objects
         // ==================== ADMIN DASHBOARD RENDERERS ====================
         function renderAdminDashboard() {
             document.getElementById("admin-header-biz-name").textContent = appState.business.name;
-            const pendingCount = appState.orders.filter(o => o.status === "Pending" || o.status === "Preparing").length;
-            document.getElementById("admin-pending-badge").textContent = pendingCount;
+            const activeCount = appState.orders.filter(o => o.status === "Pending" || o.status === "Confirmed" || o.status === "In Progress").length;
+            document.getElementById("admin-pending-badge").textContent = activeCount;
 
             if (currentAdminTab === "analytics") renderAnalyticsTab();
             if (currentAdminTab === "orders") renderOrdersAndPosTab();
@@ -1431,7 +2216,6 @@ create policy "Public photo upload and read" on storage.objects
             document.getElementById("kpi-orders").textContent = validOrders.length;
             document.getElementById("kpi-aov").textContent = `₱${aov.toLocaleString()}`;
 
-            // Top Selling Items
             const itemCounts = {};
             validOrders.forEach(o => o.items.forEach(i => {
                 itemCounts[i.name] = (itemCounts[i.name] || 0) + i.qty;
@@ -1444,15 +2228,14 @@ create policy "Public photo upload and read" on storage.objects
                     <div class="space-y-1">
                         <div class="flex justify-between text-xs font-semibold">
                             <span>${escapeHtml(name)}</span>
-                            <span class="text-brand">${qty} sold</span>
+                            <span class="text-brand">${qty} booked/sold</span>
                         </div>
                         <div class="w-full h-2.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
                             <div class="h-full bg-brand rounded-full" style="width: ${(qty / maxQty) * 100}%"></div>
                         </div>
                     </div>`).join("")
-                : `<p class="text-xs text-zinc-500">No completed sales recorded yet.</p>`;
+                : `<p class="text-xs text-zinc-500">No sales recorded yet.</p>`;
 
-            // Payment Breakdown
             const payTotals = {};
             validOrders.forEach(o => {
                 payTotals[o.payment] = (payTotals[o.payment] || 0) + o.total;
@@ -1467,13 +2250,13 @@ create policy "Public photo upload and read" on storage.objects
         }
 
         function renderOrdersAndPosTab() {
-            // Left: Live Orders
             const ordersList = document.getElementById("admin-orders-list");
             ordersList.innerHTML = appState.orders.length
                 ? appState.orders.map(o => {
                     const statusColors = {
                         Pending: "bg-amber-500/15 text-amber-500",
-                        Preparing: "bg-sky-500/15 text-sky-500",
+                        Confirmed: "bg-amber-500/15 text-amber-500",
+                        "In Progress": "bg-sky-500/15 text-sky-500",
                         Completed: "bg-emerald-500/15 text-emerald-500",
                         Cancelled: "bg-rose-500/15 text-rose-500"
                     };
@@ -1488,6 +2271,8 @@ create policy "Public photo upload and read" on storage.objects
                             <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${statusColors[o.status] || ''}">${o.status}</span>
                         </div>
 
+                        ${o.bookingDate ? `<div class="text-xs font-semibold text-brand">📅 ${o.bookingDate} at ${o.bookingTime} • ${escapeHtml(o.staff || 'Any Staff')} ${o.phone ? `(${escapeHtml(o.phone)})` : ''}</div>` : ''}
+
                         <div class="text-xs text-zinc-600 dark:text-zinc-300 space-y-1">
                             ${o.items.map(i => `<div>• ${i.qty}x <strong>${escapeHtml(i.name)}</strong> (₱${(i.price * i.qty).toLocaleString()})</div>`).join("")}
                             ${o.notes ? `<div class="text-amber-500 italic">Note: "${escapeHtml(o.notes)}"</div>` : ""}
@@ -1496,16 +2281,15 @@ create policy "Public photo upload and read" on storage.objects
                         <div class="pt-2 border-t border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
                             <span class="font-display font-extrabold text-sm text-brand">Total: ₱${o.total.toLocaleString()}</span>
                             <div class="flex flex-wrap gap-1.5">
-                                ${o.status === "Pending" ? `<button onclick="updateOrderStatus('${o.id}', 'Preparing')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white cursor-pointer">Start Preparing</button>` : ""}
-                                ${o.status === "Preparing" || o.status === "Pending" ? `<button onclick="updateOrderStatus('${o.id}', 'Completed')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white cursor-pointer">Mark Completed</button>` : ""}
+                                ${(o.status === "Pending" || o.status === "Confirmed") ? `<button onclick="updateOrderStatus('${o.id}', 'In Progress')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white cursor-pointer">Start Service / Prep</button>` : ""}
+                                ${(o.status === "In Progress" || o.status === "Pending" || o.status === "Confirmed") ? `<button onclick="updateOrderStatus('${o.id}', 'Completed')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white cursor-pointer">Mark Completed</button>` : ""}
                                 ${o.status !== "Cancelled" ? `<button onclick="updateOrderStatus('${o.id}', 'Cancelled')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-500 hover:bg-rose-500/10 cursor-pointer">Cancel</button>` : ""}
                             </div>
                         </div>
                     </div>`;
                 }).join("")
-                : `<div class="p-8 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-center text-xs text-zinc-500">No orders yet. Place one from the Storefront or use the Counter POS!</div>`;
+                : `<div class="p-8 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-center text-xs text-zinc-500">No bookings or orders yet.</div>`;
 
-            // Right: Counter POS Quick Tap Grid
             document.getElementById("pos-quick-items").innerHTML = appState.catalog.map(p => `
                 <button onclick="addPosItem('${p.id}')" class="p-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:border-brand border border-transparent text-left transition-all cursor-pointer">
                     <div class="text-xs font-bold truncate">${escapeHtml(p.name)}</div>
@@ -1538,7 +2322,7 @@ create policy "Public photo upload and read" on storage.objects
                     total += i.price * i.qty;
                     return `<div class="flex justify-between"><span>${i.qty}x ${escapeHtml(i.name)}</span><span class="font-mono">₱${(i.price * i.qty).toLocaleString()}</span></div>`;
                 }).join("")
-                : `<div class="text-zinc-400 italic">Tap items above to ring up walk-in customer...</div>`;
+                : `<div class="text-zinc-400 italic">Tap items above to ring up walk-in client...</div>`;
             document.getElementById("pos-ticket-total").textContent = `₱${total.toLocaleString()}`;
         }
 
@@ -1547,9 +2331,9 @@ create policy "Public photo upload and read" on storage.objects
                 showToast("Tap at least one item on the POS grid first.");
                 return;
             }
-            const customer = document.getElementById("pos-customer-name").value.trim() || "Walk-In Customer";
+            const customer = document.getElementById("pos-customer-name").value.trim() || "Walk-In Client";
             const payment = document.getElementById("pos-payment-method").value;
-            createOrderRecord({ customer, type: "Counter POS", payment, notes: "", items: [...posCart], initialStatus: "Completed" });
+            createOrderRecord({ customer, type: "Walk-In POS", payment, notes: "", items: [...posCart], initialStatus: "Completed" });
             posCart = [];
             document.getElementById("pos-customer-name").value = "";
             renderOrdersAndPosTab();
@@ -1613,31 +2397,97 @@ create policy "Public photo upload and read" on storage.objects
             showToast(`Added ${name} to inventory`);
         }
 
-        // ==================== CUSTOMIZER & PHOTO UPLOADER TAB ====================
+        // ==================== CUSTOMIZER, 100% COPY & PHOTO EDITOR ====================
         function renderCustomizerTab() {
             const biz = appState.business;
+            const copy = appState.copy;
+
+            document.getElementById("edit-commerce-mode").value = biz.commerceMode || "booking";
             document.getElementById("admin-accent-picker").value = biz.accentColor;
             document.getElementById("admin-accent-hex").value = biz.accentColor;
+            document.getElementById("edit-hero-fit").value = biz.heroImageFit || "cover";
+            document.getElementById("edit-hero-card-visible").checked = biz.showHeroOverlayCard !== false;
+
+            // Business fields
             document.getElementById("edit-biz-name").value = biz.name;
             document.getElementById("edit-biz-category").value = biz.category;
+            document.getElementById("edit-biz-specialties").value = biz.specialties;
             document.getElementById("edit-biz-phone").value = biz.phone;
             document.getElementById("edit-biz-hours").value = biz.hours;
             document.getElementById("edit-biz-price").value = biz.priceRange;
+            document.getElementById("edit-biz-rating").value = biz.rating;
+            document.getElementById("edit-biz-reviews-count").value = biz.reviewCount;
             document.getElementById("edit-biz-pin").value = biz.adminPin || "1234";
             document.getElementById("edit-biz-address").value = biz.address;
             document.getElementById("edit-biz-tagline").value = biz.tagline;
 
+            // Socials
+            document.getElementById("edit-social-messenger").value = appState.social?.messenger || "";
+            document.getElementById("edit-social-instagram").value = appState.social?.instagram || "";
+            document.getElementById("edit-social-tiktok").value = appState.social?.tiktok || "";
+
+            // 100% Copy fields
+            document.getElementById("edit-show-announcement").checked = !!copy.showAnnouncement;
+            document.getElementById("copy-announcement-text").value = copy.announcementText || "";
+            document.getElementById("copy-nav-catalog").value = copy.navCatalogLabel || "";
+            document.getElementById("copy-nav-reviews").value = copy.navReviewsLabel || "";
+            document.getElementById("copy-nav-location").value = copy.navLocationLabel || "";
+            document.getElementById("copy-track-btn").value = copy.trackBtnLabel || "";
+            document.getElementById("copy-cart-btn").value = copy.cartBtnLabel || "";
+            document.getElementById("copy-hero-primary").value = copy.heroPrimaryCta || "";
+            document.getElementById("copy-hero-secondary").value = copy.heroSecondaryCta || "";
+            document.getElementById("copy-banner-title").value = copy.bannerTitle || "";
+            document.getElementById("copy-banner-subtitle").value = copy.bannerSubtitle || "";
+            document.getElementById("copy-catalog-eyebrow").value = copy.catalogEyebrow || "";
+            document.getElementById("copy-catalog-heading").value = copy.catalogHeading || "";
+            document.getElementById("copy-item-add-btn").value = copy.itemAddBtnLabel || "";
+            document.getElementById("copy-drawer-title").value = copy.drawerTitle || "";
+            document.getElementById("copy-checkout-submit").value = copy.checkoutSubmitLabel || "";
+            document.getElementById("copy-staff-label").value = copy.staffFieldLabel || "";
+            document.getElementById("copy-location-heading").value = copy.locationHeading || "";
+            document.getElementById("copy-chat-label").value = copy.floatingChatLabel || "";
+            document.getElementById("copy-footer-tagline").value = copy.footerTagline || "";
+
+            // Previews
             document.getElementById("admin-hero-preview").src = biz.heroImage;
             const logoPrev = document.getElementById("admin-logo-preview");
             logoPrev.innerHTML = biz.logoUrl
                 ? `<img src="${biz.logoUrl}" class="w-full h-full object-cover">`
                 : `<i data-lucide="${biz.icon || 'store'}" class="w-8 h-8"></i>`;
 
-            // Render Catalog Editor Cards
+            // Staff Pills
+            document.getElementById("admin-staff-list").innerHTML = (appState.staff || []).map((s, idx) => `
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 text-xs font-semibold">
+                    <span>${escapeHtml(s)}</span>
+                    <button onclick="removeStaffMember(${idx})" class="text-rose-500 hover:font-bold cursor-pointer">×</button>
+                </span>
+            `).join("");
+
+            // Promo Pills
+            document.getElementById("admin-promos-list").innerHTML = (appState.promos || []).map((p, idx) => `
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-500 text-xs font-mono font-bold">
+                    <span>${escapeHtml(p.code)} (${p.discountPct}%)</span>
+                    <button onclick="removePromoCode(${idx})" class="text-rose-500 cursor-pointer">×</button>
+                </span>
+            `).join("");
+
+            // Reviews Editor
+            document.getElementById("admin-reviews-editor").innerHTML = (appState.reviews || []).map((r, idx) => `
+                <div class="p-3.5 rounded-2xl bg-zinc-50 dark:bg-zinc-800/70 space-y-2 text-xs">
+                    <div class="flex justify-between gap-2">
+                        <input type="text" value="${escapeHtml(r.author)}" oninput="updateReview(${idx}, 'author', this.value)" class="flex-1 px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 font-bold">
+                        <button onclick="removeReview(${idx})" class="text-rose-500 px-1.5 cursor-pointer">×</button>
+                    </div>
+                    <textarea rows="2" oninput="updateReview(${idx}, 'text', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-900">${escapeHtml(r.text)}</textarea>
+                </div>
+            `).join("");
+
+            // Catalog Cards Editor
             const grid = document.getElementById("admin-catalog-editor-grid");
             grid.innerHTML = appState.catalog.map((prod, idx) => {
                 const currentLinkedInv = prod.recipe?.[0]?.invId || "";
                 const currentDeductQty = prod.recipe?.[0]?.qty || 1;
+                const addonsSummary = (prod.addons || []).map(a => `${a.name}:${a.price}`).join(", ");
                 return `
                 <div class="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-3">
                     <div class="flex items-start gap-3">
@@ -1667,8 +2517,14 @@ create policy "Public photo upload and read" on storage.objects
                         </div>
                     </div>
 
-                    <input type="text" value="${escapeHtml(prod.desc || '')}" placeholder="Short product description..." oninput="updateCatalogItem(${idx}, 'desc', this.value)"
+                    <input type="text" value="${escapeHtml(prod.desc || '')}" placeholder="Description..." oninput="updateCatalogItem(${idx}, 'desc', this.value)"
                         class="w-full px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-xs">
+
+                    <div>
+                        <label class="block text-[10px] font-semibold text-zinc-400 mb-1">Optional Add-Ons (Format: Name:Price, Name2:Price2)</label>
+                        <input type="text" value="${escapeHtml(addonsSummary)}" placeholder="e.g. Beard Trim:150, Hair Wash:100" onchange="updateCatalogAddons(${idx}, this.value)"
+                            class="w-full px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-xs font-mono">
+                    </div>
 
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-200 dark:border-zinc-800 text-[11px]">
                         <label class="inline-flex items-center gap-1.5 text-brand font-bold cursor-pointer">
@@ -1697,10 +2553,11 @@ create policy "Public photo upload and read" on storage.objects
             appState = JSON.parse(JSON.stringify(PRESETS[key]));
             customerCart = [];
             posCart = [];
+            appliedPromo = null;
             persistState(true);
             applyThemeAndBrand();
             renderAdminDashboard();
-            showToast(`Switched platform to "${appState.business.name}"`);
+            showToast(`Loaded "${appState.business.name}" preset & copy`);
         }
 
         function updateBusinessField(field, value) {
@@ -1712,7 +2569,18 @@ create policy "Public photo upload and read" on storage.objects
             }
             if (field === "name") {
                 document.getElementById("admin-header-biz-name").textContent = value;
+                applyThemeAndBrand();
             }
+            persistState(true);
+        }
+
+        function updateCopyField(field, value) {
+            appState.copy[field] = value;
+            persistState(true);
+        }
+
+        function updateSocialField(field, value) {
+            appState.social[field] = value;
             persistState(true);
         }
 
@@ -1726,11 +2594,72 @@ create policy "Public photo upload and read" on storage.objects
             appState.business.logoUrl = "";
             persistState(true);
             renderCustomizerTab();
-            showToast("Reset logo to default brand icon");
+            showToast("Reset logo to default icon");
+        }
+
+        function addStaffMember() {
+            const input = document.getElementById("new-staff-input");
+            const val = input.value.trim();
+            if (!val) return;
+            appState.staff.push(val);
+            input.value = "";
+            persistState(true);
+            renderCustomizerTab();
+        }
+
+        function removeStaffMember(idx) {
+            appState.staff.splice(idx, 1);
+            persistState(true);
+            renderCustomizerTab();
+        }
+
+        function addPromoCode() {
+            const code = document.getElementById("new-promo-code").value.trim().toUpperCase();
+            const pct = Number(document.getElementById("new-promo-pct").value) || 10;
+            if (!code) return;
+            appState.promos.push({ code, discountPct: pct });
+            document.getElementById("new-promo-code").value = "";
+            persistState(true);
+            renderCustomizerTab();
+        }
+
+        function removePromoCode(idx) {
+            appState.promos.splice(idx, 1);
+            persistState(true);
+            renderCustomizerTab();
+        }
+
+        function addCustomerReview() {
+            appState.reviews.push({ author: "New Client", rating: 5, text: "Great service and super smooth online booking!" });
+            persistState(true);
+            renderCustomizerTab();
+        }
+
+        function updateReview(idx, field, val) {
+            appState.reviews[idx][field] = val;
+            persistState(true);
+        }
+
+        function removeReview(idx) {
+            appState.reviews.splice(idx, 1);
+            persistState(true);
+            renderCustomizerTab();
         }
 
         function updateCatalogItem(idx, field, val) {
             appState.catalog[idx][field] = val;
+            persistState(true);
+        }
+
+        function updateCatalogAddons(idx, rawStr) {
+            if (!rawStr.trim()) {
+                appState.catalog[idx].addons = [];
+            } else {
+                appState.catalog[idx].addons = rawStr.split(",").map(pair => {
+                    const [name, price] = pair.split(":");
+                    return { name: (name || "Add-On").trim(), price: Number(price) || 0 };
+                });
+            }
             persistState(true);
         }
 
@@ -1743,37 +2672,36 @@ create policy "Public photo upload and read" on storage.objects
         function addNewCatalogProduct() {
             appState.catalog.unshift({
                 id: `prod-${Date.now()}`,
-                name: "New Featured Item",
+                name: "New Featured Service / Item",
                 category: appState.catalog[0]?.category || "Featured",
-                price: 150,
-                desc: "Freshly crafted specialty item. Click 'Upload Photo' to add your own image.",
-                image: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=600&q=80",
+                price: 350,
+                desc: "Describe your service or item here. Hover over the thumbnail to upload your own photo.",
+                image: "https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=600&q=80",
+                addons: [],
                 recipe: []
             });
             persistState(true);
             renderCustomizerTab();
-            showToast("New product added! Upload its photo anytime.");
+            showToast("Added new item! Upload its photo anytime.");
         }
 
         function deleteCatalogProduct(idx) {
             appState.catalog.splice(idx, 1);
             persistState(true);
             renderCustomizerTab();
-            showToast("Product removed");
+            showToast("Item removed");
         }
 
-        // ==================== DRAG-AND-DROP / FILE IMAGE COMPRESSION & UPLOAD ====================
+        // ==================== IMAGE UPLOAD & COMPRESSION ====================
         async function handleImageUpload(event, targetType, prodIndex = null) {
             const file = event.target.files?.[0];
             if (!file) return;
 
-            showToast("Processing & optimizing photo...");
+            showToast("Optimizing & saving photo...");
             try {
-                // Compress image via HTML5 Canvas so it loads fast & fits cleanly in storage
-                const compressedDataUrl = await compressImageToDataUrl(file, targetType === "logo" ? 300 : 900, 0.8);
+                const compressedDataUrl = await compressImageToDataUrl(file, targetType === "logo" ? 320 : 900, 0.82);
                 let finalUrl = compressedDataUrl;
 
-                // If Supabase Cloud Sync is active, upload directly to 'product-photos' public bucket
                 if (isCloudConnected && supabaseClient) {
                     const blob = await (await fetch(compressedDataUrl)).blob();
                     const filePath = `${targetType}-${Date.now()}.jpg`;
@@ -1847,7 +2775,6 @@ create policy "Public photo upload and read" on storage.objects
             try {
                 supabaseClient = window.supabase.createClient(url, key);
                 const { data, error } = await supabaseClient.from("app_state").select("payload").eq("id", "default-store").maybeSingle();
-
                 if (error) throw error;
 
                 localStorage.setItem(SB_CREDS_KEY, JSON.stringify({ url, key }));
@@ -1863,7 +2790,6 @@ create policy "Public photo upload and read" on storage.objects
                     await pushStateToSupabase(false);
                 }
 
-                // Subscribe to real-time updates from other devices
                 supabaseClient
                     .channel("public:app_state")
                     .on("postgres_changes", { event: "*", schema: "public", table: "app_state", filter: "id=eq.default-store" }, (payload) => {
@@ -1876,13 +2802,13 @@ create policy "Public photo upload and read" on storage.objects
                     })
                     .subscribe();
 
-                document.getElementById("sb-connection-message").textContent = "Connected! Orders, inventory, and uploaded photos now sync in real time across devices.";
+                document.getElementById("sb-connection-message").textContent = "Connected! All storefront edits, bookings, inventory, and photos sync live across devices.";
                 if (!silent) showToast("Connected to Supabase Cloud Sync!");
             } catch (err) {
                 isCloudConnected = false;
                 updateSyncBadge(false);
                 document.getElementById("sb-connection-message").textContent = `Connection check: ${err.message || "Make sure you ran the SQL script in Supabase."}`;
-                if (!silent) showToast("Supabase connection failed. Check URL/Key or run the SQL script.");
+                if (!silent) showToast("Supabase connection failed. Run the SQL script first.");
             }
         }
 
@@ -1895,7 +2821,7 @@ create policy "Public photo upload and read" on storage.objects
                 .from("app_state")
                 .upsert({ id: "default-store", payload: appState, updated_at: new Date().toISOString() });
 
-            if (!error && notify) showToast("All local storefront & inventory data synced to cloud!");
+            if (!error && notify) showToast("All storefront & inventory data synced to cloud!");
         }
 
         function updateSyncBadge(connected) {
@@ -1912,19 +2838,20 @@ create policy "Public photo upload and read" on storage.objects
 
         // ==================== CSV EXPORT & HELPERS ====================
         function exportSalesCSV() {
-            const rows = [["Order ID", "Date", "Customer", "Type", "Payment", "Status", "Total (PHP)", "Est COGS (PHP)"]];
+            const rows = [["Ref ID", "Date", "Customer", "Phone", "Type", "Schedule", "Specialist", "Payment", "Status", "Total (PHP)", "Est COGS (PHP)"]];
             appState.orders.forEach(o => {
-                rows.push([o.id, o.createdAt, `"${o.customer}"`, o.type, o.payment, o.status, o.total, o.cogs || 0]);
+                const sched = o.bookingDate ? `${o.bookingDate} ${o.bookingTime}` : "Immediate";
+                rows.push([o.id, o.createdAt, `"${o.customer}"`, `"${o.phone || ''}"`, o.type, `"${sched}"`, `"${o.staff || ''}"`, o.payment, o.status, o.total, o.cogs || 0]);
             });
             const csv = rows.map(r => r.join(",")).join("\n");
             const blob = new Blob([csv], { type: "text/csv" });
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
-            a.download = `sales-report-${new Date().toISOString().slice(0, 10)}.csv`;
+            a.download = `bizos-report-${new Date().toISOString().slice(0, 10)}.csv`;
             a.click();
             URL.revokeObjectURL(url);
-            showToast("Downloaded Sales CSV report");
+            showToast("Downloaded CSV report");
         }
 
         function copyText(text, msg) {
@@ -1954,13 +2881,13 @@ create policy "Public photo upload and read" on storage.objects
         }
 
         function hexToRgba(hex, alpha) {
-            const c = (hex || "#00bcd4").replace("#", "");
-            if (c.length !== 6) return `rgba(0, 188, 212, ${alpha})`;
+            const c = (hex || "#d97706").replace("#", "");
+            if (c.length !== 6) return `rgba(217, 119, 6, ${alpha})`;
             return `rgba(${parseInt(c.slice(0, 2), 16)}, ${parseInt(c.slice(2, 4), 16)}, ${parseInt(c.slice(4, 6), 16)}, ${alpha})`;
         }
 
         function adjustBrightness(hex, amt) {
-            const c = (hex || "#00bcd4").replace("#", "");
+            const c = (hex || "#d97706").replace("#", "");
             if (c.length !== 6) return hex;
             const clamp = v => Math.min(255, Math.max(0, v + amt)).toString(16).padStart(2, "0");
             return `#${clamp(parseInt(c.slice(0, 2), 16))}${clamp(parseInt(c.slice(2, 4), 16))}${clamp(parseInt(c.slice(4, 6), 16))}`;
